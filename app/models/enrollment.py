@@ -1,9 +1,8 @@
 from app.db import get_db
 
 
+# Retrieve the student's active course enrollments
 def active_sections(student_id):
-
-    # Get all active course registrations for the student
     return get_db().execute(
         "SELECT s.*, c.course_code, c.course_name, c.credit_hours "
         "FROM Enrollments e "

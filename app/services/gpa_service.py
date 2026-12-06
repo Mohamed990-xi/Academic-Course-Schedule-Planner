@@ -1,7 +1,7 @@
 from app.db import get_db
 
 
-# Demonstration scale: confirm official institutional scale before deployment.
+# Sample grading scale; confirm the official university scale before deployment
 POINTS = {
     'A+': 4,
     'A': 4,
@@ -18,9 +18,8 @@ POINTS = {
 }
 
 
+# Retrieve the latest recognized grade for each completed course
 def latest_grades(student_id):
-
-    # Get completed courses and their grades in chronological order
     rows = get_db().execute(
         "SELECT s.course_id, c.credit_hours, e.grade "
         "FROM Enrollments e "
@@ -39,7 +38,6 @@ def latest_grades(student_id):
         (student_id,)
     )
 
-    # Keep the latest valid grade for each course
     return {
         r['course_id']: r
         for r in rows
@@ -47,13 +45,14 @@ def latest_grades(student_id):
     }
 
 
+# Calculate the student's cumulative GPA
 def cgpa(student_id):
-
-    # Get the latest grades and calculate the total credit hours
     rows = list(latest_grades(student_id).values())
+
+    # Calculate the total credit hours
     credits = sum(r['credit_hours'] for r in rows)
 
-    # Calculate the cumulative GPA
+    # Calculate the credit-weighted GPA
     return (
         sum(POINTS[r['grade']] * r['credit_hours'] for r in rows) / credits
         if credits else None

@@ -1,4 +1,3 @@
-/* Main theme colors */
 :root {
     --navy: #172e50;
     --teal: #18a7b5;
@@ -51,7 +50,7 @@ aside a:hover {
     background: #ffffff20;
 }
 
-/* Main portal content */
+/* Main portal layout */
 .portal {
     margin-left: 230px;
     padding: 32px;
@@ -73,7 +72,6 @@ h2 {
     font-size: 19px;
 }
 
-/* Content panels and grid layouts */
 .panel {
     background: white;
     border: 1px solid var(--line);
@@ -83,6 +81,7 @@ h2 {
     overflow: auto;
 }
 
+/* Cards and grid layouts */
 .cards,
 .split {
     display: grid;
@@ -94,7 +93,7 @@ h2 {
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
 }
 
-/* Form fields */
+/* Form elements */
 label {
     display: block;
     font-weight: 600;
@@ -112,7 +111,6 @@ select {
     font: inherit;
 }
 
-/* Buttons and links */
 button {
     background: var(--teal);
     color: #102c40;
@@ -165,7 +163,7 @@ th {
     margin: 0;
 }
 
-/* Success and error messages */
+/* Notification messages */
 .notice {
     padding: 12px 18px;
     border-radius: 8px;
@@ -177,7 +175,7 @@ th {
     color: #9b2424;
 }
 
-/* Login page layout */
+/* Login page */
 .login {
     min-height: 100vh;
     display: grid;
@@ -244,4 +242,53 @@ th {
     .login .panel {
         margin: 15px;
     }
+}
+
+/* Admin dashboard */
+.admin-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px 22px;
+}
+
+.metric {
+    border-top: 4px solid var(--teal);
+}
+
+.metric h2 {
+    font-size: 32px;
+    margin: 8px 0;
+}
+
+.muted {
+    color: #65788c;
+}
+
+/* Admin action controls */
+.actions {
+    display: grid;
+    gap: 10px;
+}
+
+.action {
+    display: block;
+    padding: 14px;
+    background: #e5f6f7;
+    border-radius: 8px;
+    text-decoration: none;
+}
+
+.inline {
+    display: inline-block;
+    margin-left: 8px;
+}
+
+.danger {
+    background: #fde8e7;
+    color: #9b2424;
+    padding: 6px 10px;
+}
+
+aside nav {
+    overflow: auto;
 }

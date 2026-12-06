@@ -5,6 +5,7 @@ from werkzeug.security import generate_password_hash
 from datetime import datetime, timedelta
 
 
+# Populate the database with sample academic data
 def seed():
     db = get_db()
 
@@ -15,10 +16,11 @@ def seed():
 
     # Add the academic program
     db.execute(
-        "INSERT OR IGNORE INTO AcademicPrograms VALUES(1, 'Computer Science and AI', 140)"
+        "INSERT OR IGNORE INTO AcademicPrograms "
+        "VALUES(1, 'Computer Science and AI', 140)"
     )
 
-    # Create the student account
+    # Create a demo student account
     db.execute(
         'INSERT OR IGNORE INTO Students VALUES(1, ?, ?, ?, 1)',
         (
@@ -28,7 +30,7 @@ def seed():
         )
     )
 
-    # Create the administrator account
+    # Create a demo administrator account
     db.execute(
         'INSERT OR IGNORE INTO Administrators VALUES(1, ?, ?, ?)',
         (
@@ -38,7 +40,7 @@ def seed():
         )
     )
 
-    # Add available courses
+    # Add sample courses
     db.executemany(
         'INSERT OR IGNORE INTO Courses VALUES(?, ?, ?, ?)',
         [
@@ -49,12 +51,12 @@ def seed():
         ]
     )
 
-    # Set the prerequisite for Software Engineering
+    # Set Introduction to Programming as a prerequisite for Software Engineering
     db.execute(
         'INSERT OR IGNORE INTO CoursePrerequisites VALUES(2, 1)'
     )
 
-    # Create the semester
+    # Create the Fall semester for the current year
     now = datetime.now()
 
     db.execute(
@@ -71,7 +73,7 @@ def seed():
         )
     )
 
-    # Add course sections, capacities, and schedules
+    # Add course sections with their capacities and meeting times
     db.executemany(
         'INSERT OR IGNORE INTO Sections VALUES(?, ?, 1, 1, ?, 0, ?, ?, ?)',
         [
@@ -82,10 +84,11 @@ def seed():
         ]
     )
 
-    # Save changes to the database
+    # Save all changes to the database
     db.commit()
 
 
+# Run the seed function directly
 if __name__ == '__main__':
     with create_app().app_context():
         seed()

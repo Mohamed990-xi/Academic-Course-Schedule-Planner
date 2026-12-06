@@ -5,11 +5,12 @@ from config import Config
 from app.db import init_app
 
 
+# Create and configure the Flask application
 def create_app(test_config=None):
     app = Flask(__name__)
     app.config.from_object(Config)
 
-    # Apply custom configuration when testing
+    # Apply test configuration when provided
     if test_config:
         app.config.update(test_config)
 
@@ -25,12 +26,14 @@ def create_app(test_config=None):
 
     init_app(app)
 
-    # Import and register the application blueprints
+    # Import application blueprints
     from app.controllers.auth_controller import auth_bp
     from app.controllers.course_controller import course_bp
     from app.controllers.registration_controller import registration_bp
+    from app.controllers.admin_controller import admin_bp
 
-    for bp in (auth_bp, course_bp, registration_bp):
+    # Register all application modules
+    for bp in (auth_bp, course_bp, registration_bp, admin_bp):
         app.register_blueprint(bp)
 
     # Protect POST requests against CSRF attacks

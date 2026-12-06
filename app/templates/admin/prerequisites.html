@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<header>Administration / Prerequisites</header>
+
+<h1>Course Prerequisites</h1>
+
+<!-- Add a new prerequisite -->
+<section class="panel">
+    <h2>Add prerequisite</h2>
+
+    <form method="post">
+        <input type="hidden" name="csrf" value="{{ session.csrf }}">
+
+        <div class="admin-grid">
+            {% for field, label in [
+                ('course_id', 'Course'),
+                ('prerequisite_course_id', 'Required course')
+            ] %}
+                <label>
+                    {{ label }}
+
+                    <select name="{{ field }}" required>
+                        {% for c in courses %}
+                            <option value="{{ c.course_id }}">
+                                {{ c.course_code }} — {{ c.course_name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </label>
+            {% endfor %}
+        </div>
+
+        <button>Add prerequisite</button>
+    </form>
+</section>
+
+<!-- Display existing prerequisite relationships -->
+<section class="panel">
+    <h2>Existing relationships</h2>
+
+    <table>
+        <tr>
+            <th>Course</th>
+            <th>Prerequisite</th>
+            <th>Action</th>
+        </tr>
+
+        {% for r in records %}
+            <tr>
+                <td>{{ r.course }}</td>
+                <td>{{ r.required }}</td>
+
+                <td>
+                    <!-- Remove an existing prerequisite -->
+                    <form method="post">
+                        <input type="hidden" name="csrf"
+                               value="{{ session.csrf }}">
+
+                        <input type="hidden" name="course_id"
+                               value="{{ r.course_id }}">
+
+                        <input type="hidden" name="prerequisite_course_id"
+                               value="{{ r.prerequisite_course_id }}">
+
+                        <button class="danger" name="action" value="delete">
+                            Remove
+                        </button>
+                    </form>
+                </td>
+            </tr>
+
+        {% else %}
+            <tr>
+                <td colspan="3">No prerequisites.</td>
+            </tr>
+        {% endfor %}
+    </table>
+</section>
+
+{% endblock %}

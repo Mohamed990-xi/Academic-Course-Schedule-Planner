@@ -1,5 +1,4 @@
 from flask import Blueprint, session, render_template, redirect, url_for, flash
-
 from app.controllers.auth_controller import role_required
 from app.models.section import sections
 from app.models.enrollment import active_sections
@@ -9,7 +8,7 @@ from app.services.registration_service import register
 registration_bp = Blueprint('registration', __name__)
 
 
-# Display available sections and the student's current registrations
+# Display available sections and registered courses
 @registration_bp.get('/registration')
 @role_required('student')
 def index():
@@ -20,16 +19,18 @@ def index():
     )
 
 
-# Register the student in the selected section
+# Handle course registration
 @registration_bp.post('/registration/<int:section_id>')
 @role_required('student')
 def submit(section_id):
+
     errors = register(session['user_id'], section_id)
 
-    # Display any registration errors
+    # Display registration errors
     for error in errors:
         flash(error, 'error')
 
+    # Confirm successful registration
     if not errors:
         flash('Registration successful.', 'success')
 

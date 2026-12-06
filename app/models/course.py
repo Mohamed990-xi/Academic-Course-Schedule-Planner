@@ -1,13 +1,12 @@
 from app.db import get_db
 
 
+# Search, filter, and sort courses
 def search_courses(q='', credits='', sort='code'):
-
-    # Search by course code or course name
     sql = 'SELECT * FROM Courses WHERE (course_code LIKE ? OR course_name LIKE ?)'
     args = ['%' + q + '%'] * 2
 
-    # Filter by credit hours if provided
+    # Filter courses by credit hours
     if credits.isdigit():
         sql += ' AND credit_hours=?'
         args.append(int(credits))
@@ -22,13 +21,11 @@ def search_courses(q='', credits='', sort='code'):
     return get_db().execute(sql, args).fetchall()
 
 
+# Retrieve the prerequisites for a specific course
 def prerequisites(course_id):
-
-    # Get the prerequisites of the selected course
     return get_db().execute(
         'SELECT c.* FROM Courses c '
-        'JOIN CoursePrerequisites p '
-        'ON c.course_id=p.prerequisite_course_id '
+        'JOIN CoursePrerequisites p ON c.course_id=p.prerequisite_course_id '
         'WHERE p.course_id=?',
         (course_id,)
     ).fetchall()

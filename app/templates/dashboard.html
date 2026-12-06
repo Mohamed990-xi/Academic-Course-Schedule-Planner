@@ -3,11 +3,12 @@
 {% block content %}
 
 <header>Academic portal / Dashboard</header>
+
 <h1>Welcome, {{ session.name }}</h1>
 
 {% if session.role == 'student' %}
 
-    <!-- Student academic summary -->
+    <!-- Student academic overview -->
     <div class="cards">
 
         <section class="panel">
@@ -27,7 +28,7 @@
 
     </div>
 
-    <!-- Registered courses and schedule -->
+    <!-- Registered courses and class times -->
     <section class="panel">
         <h2>Registered courses</h2>
 
@@ -49,7 +50,10 @@
     <!-- Administrator dashboard -->
     <section class="panel">
         <h2>Administrator dashboard</h2>
-        <p>Management modules are assigned to the administrator module owner.</p>
+
+        <p>
+            Management modules are assigned to the administrator module owner.
+        </p>
     </section>
 
 {% endif %}

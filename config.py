@@ -1,6 +1,8 @@
 import os
 from pathlib import Path
 
+
+# Get the project's base directory
 BASE_DIR = Path(__file__).resolve().parent
 
 

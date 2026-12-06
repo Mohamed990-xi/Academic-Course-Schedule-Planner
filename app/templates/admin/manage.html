@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<header>Administration / {{ kind|title }}</header>
+
+<h1>
+    {{ {
+        'courses': 'Course Management',
+        'sections': 'Sections & Capacity',
+        'periods': 'Add/Drop Periods'
+    }[kind] }}
+</h1>
+
+<!-- Add or edit a record -->
+<section class="panel">
+    <h2>{{ 'Edit record' if selected else 'Add record' }}</h2>
+
+    <form method="post">
+        <input type="hidden" name="csrf" value="{{ session.csrf }}">
+        <input type="hidden" name="id" value="{{ selected[key] if selected else '' }}">
+
+        <div class="admin-grid">
+            {% for f in fields %}
+                <label>
+                    {{ f.replace('_', ' ')|title }}
+
+                    {% if f in ['course_id', 'semester_id', 'day'] %}
+                        <select name="{{ f }}" required>
+
+                            {% if f == 'course_id' %}
+                                {% for c in courses %}
+                                    <option value="{{ c.course_id }}"
+                                        {% if selected and selected[f] == c.course_id %}
+                                            selected
+                                        {% endif %}>
+                                        {{ c.course_code }} — {{ c.course_name }}
+                                    </option>
+                                {% endfor %}
+
+                            {% elif f == 'semester_id' %}
+                                {% for s in semesters %}
+                                    <option value="{{ s.semester_id }}"
+                                        {% if selected and selected[f] == s.semester_id %}
+                                            selected
+                                        {% endif %}>
+                                        {{ s.semester_name }} {{ s.year }}
+                                    </option>
+                                {% endfor %}
+
+                            {% else %}
+                                {% for day in [
+                                    'Sunday', 'Monday', 'Tuesday',
+                                    'Wednesday', 'Thursday', 'Friday',
+                                    'Saturday'
+                                ] %}
+                                    <option
+                                        {% if selected and selected[f] == day %}
+                                            selected
+                                        {% endif %}>
+                                        {{ day }}
+                                    </option>
+                                {% endfor %}
+                            {% endif %}
+
+                        </select>
+
+                    {% else %}
+                        <input
+                            required
+                            name="{{ f }}"
+                            type="{{ 'number' if f in ['credit_hours', 'section_number', 'capacity']
+                                else 'datetime-local' if f.endswith('datetime')
+                                else 'time' if f.endswith('_time')
+                                else 'text' }}"
+
+                            {% if f in ['credit_hours', 'section_number', 'capacity'] %}
+                                min="1"
+                            {% endif %}
+
+                            value="{{ selected[f] if selected else '' }}"
+                        >
+                    {% endif %}
+                </label>
+            {% endfor %}
+        </div>
+
+        <button>Save record</button>
+
+        {% if selected %}
+            <a href="{{ url_for('admin.manage', kind=kind) }}">
+                Cancel
+            </a>
+        {% endif %}
+    </form>
+</section>
+
+<!-- Display existing records -->
+<section class="panel">
+    <h2>Existing records</h2>
+
+    <table>
+        <thead>
+            <tr>
+                {% for f in fields %}
+                    <th>{{ f.replace('_', ' ')|title }}</th>
+                {% endfor %}
+
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for r in records %}
+                <tr>
+                    {% for f in fields %}
+                        <td>{{ r[f] }}</td>
+                    {% endfor %}
+
+                    <!-- Edit and delete controls -->
+                    <td>
+                        <a href="?edit={{ r[key] }}">Edit</a>
+
+                        <form class="inline" method="post"
+                              onsubmit="return confirm('Delete this record?')">
+
+                            <input type="hidden" name="csrf"
+                                   value="{{ session.csrf }}">
+
+                            <input type="hidden" name="id"
+                                   value="{{ r[key] }}">
+
+                            <button class="danger" name="action" value="delete">
+                                Delete
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+
+            {% else %}
+                <tr>
+                    <td colspan="{{ fields|length + 1 }}">
+                        No records.
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+{% endblock %}
