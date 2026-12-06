@@ -1,10 +1,7 @@
 from datetime import datetime
-
 from app.db import get_db
 from app.services.gpa_service import POINTS, cgpa, latest_grades
 
-
-# Registration is only allowed inside the semester's Add/Drop period
 def period_is_open(section):
     period = get_db().execute(
         'SELECT * FROM AddDropPeriods WHERE semester_id=?',
@@ -18,8 +15,6 @@ def period_is_open(section):
     end = datetime.fromisoformat(period['end_datetime'])
     return start <= datetime.now() <= end
 
-
-# Return the codes of the prerequisites the student has not passed
 def missing_prerequisites(student_id, course_id):
     passed = latest_grades(student_id)
 
@@ -37,8 +32,6 @@ def missing_prerequisites(student_id, course_id):
             missing.append(row['course_code'])
     return missing
 
-
-# Active sections of the student in the same semester as the new section
 def active_in_semester(student_id, section):
     return get_db().execute(
         'SELECT s.*, c.credit_hours FROM Enrollments e '
@@ -48,8 +41,6 @@ def active_in_semester(student_id, section):
         (student_id, 'Active', section['semester_id'])
     ).fetchall()
 
-
-# Run every registration check and return the list of error messages
 def validate(student_id, section):
     errors = []
     active = active_in_semester(student_id, section)
@@ -60,7 +51,6 @@ def validate(student_id, section):
     for code in missing_prerequisites(student_id, section['course_id']):
         errors.append('Missing prerequisite: ' + code)
 
-    # same day and the two time ranges overlap
     for other in active:
         if (other['section_id'] != section['section_id']
                 and other['day'] == section['day']
@@ -78,7 +68,6 @@ def validate(student_id, section):
     if credits + section['credit_hours'] > limit:
         errors.append('Credit limit exceeded (' + str(limit) + ').')
 
-    # the same course in another section of this semester
     for other in active:
         if other['course_id'] == section['course_id']:
             errors.append('Course already registered.')
