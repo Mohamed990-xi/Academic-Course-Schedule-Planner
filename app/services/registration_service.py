@@ -1,13 +1,10 @@
 from app.db import get_db
 from app.services.validation_service import validate
 
-
-# Register a student in a section, returns a list of errors (empty = success)
 def register(student_id, section_id):
     db = get_db()
 
     try:
-        # take the write lock first so two students cannot take the last seat
         db.execute('BEGIN IMMEDIATE')
 
         section = db.execute(
@@ -26,7 +23,6 @@ def register(student_id, section_id):
             db.rollback()
             return errors
 
-        # reserve the seat
         updated = db.execute(
             'UPDATE Sections SET enrolled_count=enrolled_count+1 '
             'WHERE section_id=? AND enrolled_count<capacity',
