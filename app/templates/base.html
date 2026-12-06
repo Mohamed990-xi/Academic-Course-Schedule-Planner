@@ -23,9 +23,33 @@
                     Dashboard
                 </a>
 
+                <!-- Student navigation -->
                 {% if session.role == 'student' %}
-                    <a href="{{ url_for('course.catalog') }}">Course Catalog</a>
-                    <a href="{{ url_for('registration.index') }}">Course Registration</a>
+                    <a href="{{ url_for('course.catalog') }}">
+                        Course Catalog
+                    </a>
+
+                    <a href="{{ url_for('registration.index') }}">
+                        Course Registration
+                    </a>
+
+                <!-- Administrator navigation -->
+                {% else %}
+                    <a href="{{ url_for('admin.manage', kind='courses') }}">
+                        Course Management
+                    </a>
+
+                    <a href="{{ url_for('admin.manage', kind='sections') }}">
+                        Sections & Capacity
+                    </a>
+
+                    <a href="{{ url_for('admin.prerequisites') }}">
+                        Prerequisites
+                    </a>
+
+                    <a href="{{ url_for('admin.manage', kind='periods') }}">
+                        Add/Drop Periods
+                    </a>
                 {% endif %}
             </nav>
 
@@ -42,7 +66,9 @@
 
         <!-- Display feedback messages -->
         {% for category, message in get_flashed_messages(with_categories=true) %}
-            <p class="notice {{ category }}" role="alert">{{ message }}</p>
+            <p class="notice {{ category }}" role="alert">
+                {{ message }}
+            </p>
         {% endfor %}
 
         {% block content %}

@@ -1,10 +1,12 @@
 import pytest
+
 from app import create_app
 from app.db import get_db
 from database.seed import seed
 from app.services.registration_service import register
 
 
+# Set up a temporary application and database for testing
 @pytest.fixture
 def app(tmp_path):
     app = create_app({
@@ -34,20 +36,18 @@ def test_login(app, role, email, password, path):
     with c.session_transaction() as s:
         token = s['csrf']
 
-    r = c.post(
-        '/login',
-        data=dict(
-            role=role,
-            email=email,
-            password=password,
-            csrf=token
-        )
-    )
+    r = c.post('/login', data=dict(
+        role=role,
+        email=email,
+        password=password,
+        csrf=token
+    ))
 
+    # Check successful login and dashboard access
     assert r.location.endswith(path)
     assert c.get(path).status_code == 200
 
-    # Make sure users cannot access the other role's dashboard
+    # Check that users cannot access the other role's dashboard
     assert c.get(
         '/admin/dashboard' if role == 'student' else '/student/dashboard'
     ).status_code == 403
@@ -55,12 +55,12 @@ def test_login(app, role, email, password, path):
     with c.session_transaction() as s:
         token = s['csrf']
 
-    # Check that logout removes access to the dashboard
+    # Check logout and restricted access after logout
     assert c.post('/logout', data={'csrf': token}).status_code == 302
     assert c.get(path).status_code == 302
 
 
-# Test incorrect credentials and missing CSRF tokens
+# Test incorrect login credentials and missing CSRF tokens
 def test_invalid(app):
     c = app.test_client()
     c.get('/login')
@@ -81,7 +81,7 @@ def test_invalid(app):
     assert c.post('/login', data={}).status_code == 400
 
 
-# Test course searching and filtering
+# Test course catalog search and filtering
 def test_catalog(app):
     c = app.test_client()
 
@@ -89,31 +89,29 @@ def test_catalog(app):
         s.update(user_id=1, role='student', name='Demo')
 
     assert b'Calculus I' in c.get('/courses?q=MATH101&credits=4').data
-
-    assert b'No matching courses' in c.get(
-        '/courses?q=nonexistent'
-    ).data
+    assert b'No matching courses' in c.get('/courses?q=nonexistent').data
 
 
-# Test registration rules and database consistency
+# Test course registration and validation rules
 def test_registration(app):
     with app.app_context():
 
-        # Check prerequisite validation
+        # Check missing prerequisites
         assert 'Missing prerequisite' in register(1, 2)[0]
 
-        # Register for an available course
+        # Check successful registration
         assert register(1, 1) == []
 
         # Check duplicate registration and timetable conflicts
         assert 'Course already registered.' in register(1, 1)
         assert 'Timetable conflict.' in register(1, 3)
 
-        # Verify that only one successful enrollment was saved
+        # Verify the section enrollment count
         assert get_db().execute(
             'SELECT enrolled_count FROM Sections WHERE section_id=1'
         ).fetchone()[0] == 1
 
+        # Verify that only one enrollment was created
         assert get_db().execute(
             'SELECT COUNT(*) FROM Enrollments'
         ).fetchone()[0] == 1
@@ -125,7 +123,8 @@ def test_closed(app):
         db = get_db()
 
         db.execute(
-            "UPDATE AddDropPeriods SET start_datetime='2000-01-01',end_datetime='2000-01-02'"
+            "UPDATE AddDropPeriods "
+            "SET start_datetime='2000-01-01', end_datetime='2000-01-02'"
         )
 
         db.commit()

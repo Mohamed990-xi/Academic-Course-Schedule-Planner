@@ -1,5 +1,4 @@
 from flask import Blueprint, request, render_template
-
 from app.controllers.auth_controller import role_required
 from app.models.course import search_courses, prerequisites
 from app.models.section import sections
@@ -12,7 +11,7 @@ course_bp = Blueprint('course', __name__)
 @role_required('student')
 def catalog():
 
-    # Search and filter courses based on the student's input
+    # Search and filter available courses
     rows = search_courses(
         request.args.get('q', ''),
         request.args.get('credits', ''),

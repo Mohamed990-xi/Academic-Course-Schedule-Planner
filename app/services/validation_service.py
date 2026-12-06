@@ -5,11 +5,12 @@ from app.services.gpa_service import cgpa, latest_grades, POINTS
 from datetime import datetime
 
 
+# Validate the student's registration request
 def validate(student_id, section):
     db = get_db()
     errors = []
 
-    # Check if the registration period is open
+    # Check whether the registration period is open
     period = db.execute(
         'SELECT * FROM AddDropPeriods WHERE semester_id=?',
         (section['semester_id'],)
@@ -19,16 +20,16 @@ def validate(student_id, section):
 
     if not period or not (
         datetime.fromisoformat(period['start_datetime'])
-        <= now <=
-        datetime.fromisoformat(period['end_datetime'])
+        <= now
+        <= datetime.fromisoformat(period['end_datetime'])
     ):
         errors.append('Registration period is closed.')
 
-    # Check if there are available seats
+    # Check section capacity
     if section['enrolled_count'] >= section['capacity']:
         errors.append('Section is full.')
 
-    # Check if the student passed the required prerequisites
+    # Check whether the student has passed all prerequisites
     grades = latest_grades(student_id)
 
     for p in prerequisites(section['course_id']):
@@ -38,17 +39,17 @@ def validate(student_id, section):
         ):
             errors.append('Missing prerequisite: ' + p['course_code'])
 
-    # Get the student's active courses in the same semester
+    # Retrieve active enrollments for the same semester
     active = [
         r for r in active_sections(student_id)
         if r['semester_id'] == section['semester_id']
     ]
 
-    # Check if the student already registered for this course
+    # Prevent duplicate course registration
     if any(r['course_id'] == section['course_id'] for r in active):
         errors.append('Course already registered.')
 
-    # Check for overlapping classes
+    # Check for overlapping class times
     if any(
         r['day'] == section['day']
         and r['start_time'] < section['end_time']
@@ -57,11 +58,11 @@ def validate(student_id, section):
     ):
         errors.append('Timetable conflict.')
 
-    # Determine the credit limit based on the student's GPA
+    # Determine the credit limit based on the student's CGPA
     gpa = cgpa(student_id)
     limit = 20 if gpa is not None and gpa >= 2 else 13
 
-    # Check if adding the course exceeds the credit limit
+    # Check whether registration exceeds the allowed credit limit
     if sum(r['credit_hours'] for r in active) + section['credit_hours'] > limit:
         errors.append(f'Credit limit exceeded ({limit}).')
 

@@ -1,12 +1,17 @@
-# Phase 4 – Learning Prototype
+# Phase 4 — Learning Prototype
 
-This prototype is a separate reference implementation covering FR-01, FR-02, FR-06, FR-14, and FR-15. It is intended for learning and testing rather than as a final team submission. Review the implementation and develop your own work according to the course requirements.
+This project is a separate reference implementation covering
+FR-01, FR-02, FR-06, FR-14, and FR-15.
 
-## Getting Started
+It is intended for learning and development rather than direct
+submission as a completed team project. Review the implementation
+and follow the course rules when developing your own work.
+
+## Running the Project
 
 ### Windows PowerShell
 
-Open PowerShell in a fresh project folder and run the following commands:
+Run the following commands in a fresh project folder:
 
 ```powershell
 python -m venv .venv
@@ -23,120 +28,187 @@ http://127.0.0.1:5000/login
 
 ### Demo Accounts
 
-| Account | Email | Password |
-|---|---|---|
-| Student | student@example.com | Student123 |
-| Administrator | admin@example.com | Admin123 |
+| Account       | Email               | Password   |
+|---------------|---------------------|------------|
+| Student       | student@example.com | Student123 |
+| Administrator | admin@example.com   | Admin123   |
 
-These accounts are for demonstration purposes only. Do not reuse real account credentials.
+These accounts are provided for demonstration purposes only.
+Do not reuse real account credentials.
 
-Set `SECRET_KEY` as an environment variable to maintain stable sessions between application restarts. Otherwise, the application generates a new random key each time it starts.
+Set SECRET_KEY in the environment to keep sessions stable.
+Otherwise, the application generates a new random secret key
+each time the server restarts.
 
-Use a fresh database rather than overwriting an existing one. The sample registration dates are generated relative to the first database initialization.
+Do not overwrite an existing database. The sample registration
+dates are based on the date of the first database initialization.
 
-## Application Architecture
+## Project Architecture
 
 ### Application Setup
 
-The `run.py` file creates the Flask application. The `app/__init__.py` file handles application configuration, blueprint registration, session management, and CSRF validation for POST requests.
+The run.py file creates the Flask application.
+
+The app/__init__.py file configures the application, registers
+blueprints, manages session settings, and checks CSRF tokens
+for POST requests.
 
 ### Database Management
 
-The `db.py` module manages SQLite connections. It maintains one connection per application context, enables foreign key constraints, and automatically closes the connection when the context ends.
+The db.py file maintains one SQLite connection per application
+context and enables foreign key constraints.
+
+The connection is closed automatically when the application
+context ends.
 
 ### Models
 
-The models communicate with the database using parameterized SQL queries. The user model restricts account lookups to predefined tables and uses Werkzeug to verify password hashes.
+The models communicate with the database using parameterized
+SQL queries.
+
+User authentication only accesses predefined database tables.
+Passwords are verified against their stored hashes using
+Werkzeug.
 
 ### Controllers
 
-The controllers handle HTTP requests, role-based access, sessions, and template rendering. The student ID is retrieved from the authenticated session rather than from submitted form data.
+Controllers handle HTTP requests, user roles, sessions,
+and template rendering.
+
+The student's ID is retrieved from the session instead of
+being accepted directly from a submitted form.
 
 ### User Interface
 
-Jinja templates display records retrieved from the database. The CSS follows the navy, white, and turquoise color palette specified in the design document.
+Jinja templates display actual records retrieved from the database.
 
-The interface includes a sidebar, a split login page, a course catalog, and a registration page displaying the academic registration rules.
+The CSS follows the navy, white, and turquoise color palette
+from the design document. The interface includes a sidebar,
+a split login page, a course catalog, and registration rules.
 
 ### GPA Calculation
 
-The `gpa_service.py` module selects the latest completed and graded attempt for each course. It then calculates the cumulative GPA using a credit-weighted average.
+The gpa_service.py file retrieves the latest completed and
+graded attempt for each course.
 
-The grading scale and passing threshold are demonstration assumptions that require confirmation against the university's official academic regulations.
+It then calculates the student's credit-weighted cumulative GPA.
+
+The grading scale and passing threshold are demonstration
+assumptions and must be confirmed with the institution.
 
 ### Registration Validation
 
-The `validation_service.py` module checks the following conditions before allowing registration:
+The validation_service.py file checks the following conditions
+before allowing a student to register:
 
-- Whether the registration period is open.
-- Whether the student has passed the required prerequisites.
-- Whether the selected section has available seats.
-- Whether the student has already registered for the course during the same semester.
-- Whether the selected section conflicts with the student's existing timetable.
-- Whether registration would exceed the student's allowed credit limit.
+- The registration period is open.
+- All required prerequisites have been passed.
+- The selected section has available seats.
+- The course is not already registered in the same semester.
+- There are no overlapping class times.
+- The student's credit limit is not exceeded.
 
-Classes with adjacent time intervals are not considered overlapping.
+Classes with adjacent meeting times are not considered
+to have a timetable conflict.
 
-### Registration Transactions
+### Registration Process
 
-The `registration_service.py` module starts an immediate SQLite write transaction before retrieving and validating registration information.
+The registration_service.py file starts an immediate SQLite
+write transaction before retrieving validation data.
 
-Updating the section's enrollment count and inserting the student's enrollment record are performed within the same transaction. If either operation fails, the transaction is rolled back.
+Updating the available seats and creating the enrollment
+record are handled within the same transaction.
 
-SQLite serializes write transactions, preventing two students from successfully claiming the same remaining seat, provided that all database writers follow the same transaction approach.
+If an error occurs, both operations are rolled back.
+
+SQLite serializes write operations, which prevents two students
+from successfully registering for the same last available seat,
+provided that all database writers follow the same transaction
+protocol.
 
 ### Database Schema and Testing
 
-The `schema.sql` file contains the twelve tables defined in the database design.
+The schema.sql file contains the twelve tables defined in
+the database design.
 
-The `seed.py` script populates the database with fictional students, administrators, courses, semesters, and sections for demonstration.
+The seed.py file populates the database with fictional academic
+records for demonstration.
 
-Automated tests use separate temporary databases to avoid modifying the main application database.
+Automated tests use separate temporary databases to avoid
+affecting the main application database.
 
-## Functional Requirements Traceability
+## Requirements Traceability
 
 | Requirement | Implemented functionality |
-|---|---|
-| FR-01 | User login and authentication |
-| FR-02 | Logout and role-based access control |
-| FR-06 | Course search, credit filtering, sorting, and course details |
-| FR-14 | Course registration |
-| FR-15 | Registration validation and academic restrictions |
+|-------------|---------------------------|
+| FR-01/02 | Login, logout, and role-based access |
+| FR-06 | Course search, credit filtering, sorting, and details |
+| FR-14/15 | Course registration and validation |
 
-## Current Limitations
+## Scope and Limitations
 
-Administrator management and semester planning are assigned to other team members and are not implemented in this prototype.
+The following features are outside the scope of this
+reference implementation:
 
-The following features are also outside the current implementation:
-
+- Administrator management.
+- Semester planning.
 - Course dropping.
 - Password reset.
 - Academic transcripts.
-- A complete GPA interface.
-- Department and academic-level filtering.
+- Full GPA interface.
 
-Department and academic-level filtering were omitted because the corresponding attributes are not included in the original database design.
+Administrator management and semester planning are assigned
+to other team members.
 
-The weekly schedule is displayed using lists and cards rather than the complete timetable grid shown in the design mockups. The interface follows the general design but is not pixel-identical.
+Department and academic level are not included because they
+are not defined in the original database schema.
 
-The demonstration courses, registration dates, graduation credit requirements, and grading scale still require institutional confirmation.
+The weekly schedule is displayed using lists and cards
+instead of the complete timetable grid shown in the mockup.
 
-Python compilation and SQL schema creation were checked during the original development process. However, pytest could not be executed in the original development environment because Flask was unavailable.
+The interface is based on the design document but is not
+a pixel-identical implementation.
 
-Integration testing, browser testing, concurrent registration stress testing, and complete non-functional requirement verification are still outstanding.
+The sample registration dates, course information, program
+credits, and grading scale still require confirmation.
 
-Run the automated tests locally before relying on the implementation.
+## Testing and Verification
 
-## Review and Discussion Questions
+Python compilation and SQLite schema creation were checked.
 
-Before demonstrating the application, make sure you can answer the following questions:
+However, Flask was unavailable in the creation environment,
+so the pytest tests could not be executed.
+
+The following tasks still need to be completed:
+
+- Integration testing.
+- Browser testing.
+- Concurrent registration stress testing.
+- Full non-functional requirements verification.
+
+Run the automated tests locally before relying on the
+implementation.
+
+## Review Questions
 
 1. Why are Flask blueprints used in this project?
-2. Why are passwords hashed instead of encrypted?
-3. Why must user roles be checked on the server side?
-4. Why are parameterized SQL queries used?
-5. Why does the registration transaction begin before checking section capacity?
-6. What happens if the enrollment insertion fails after updating the section capacity?
-7. How does the GPA calculation replace an older course attempt with the latest completed attempt?
 
-Support each answer by referring to the relevant function in the implementation. During the demonstration, show both a successful course registration and a rejected registration to explain how the validation rules work.
+2. Why are passwords hashed instead of encrypted?
+
+3. Why must user roles be checked on the server side?
+
+4. Why are parameterized SQL queries used?
+
+5. Why does the registration transaction start before
+   checking section capacity?
+
+6. What happens if inserting an enrollment record fails?
+
+7. How does the latest completed grade replace a student's
+   previous attempt when calculating CGPA?
+
+Explain each answer using the relevant function in the
+source code.
+
+Demonstrate both a successful registration and a registration
+that is rejected by the validation service.

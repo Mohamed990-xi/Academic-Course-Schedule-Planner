@@ -3,9 +3,10 @@
 {% block content %}
 
 <header>Academic portal / Courses</header>
+
 <h1>Course Catalog</h1>
 
-<!-- Course search and filters -->
+<!-- Search and filter courses -->
 <section class="panel">
     <form class="filters" method="get">
 
@@ -28,7 +29,10 @@
             Sort
             <select name="sort">
                 {% for v in ['code', 'title', 'credits'] %}
-                    <option value="{{ v }}" {% if request.args.get('sort') == v %}selected{% endif %}>
+                    <option value="{{ v }}"
+                        {% if request.args.get('sort') == v %}
+                            selected
+                        {% endif %}>
                         {{ v|title }}
                     </option>
                 {% endfor %}
@@ -36,7 +40,6 @@
         </label>
 
         <button>Search</button>
-
     </form>
 </section>
 
@@ -73,10 +76,12 @@
 
                         <td>{{ c.course_name }}</td>
                         <td>{{ c.credit_hours }}</td>
+
                         <td>
                             {{ prereqs[c.course_id]|map(attribute='course_code')|join(', ') or 'None' }}
                         </td>
                     </tr>
+
                 {% else %}
                     <tr>
                         <td colspan="4">No matching courses.</td>
@@ -94,10 +99,14 @@
             <p>
                 {{ s.course_name }} · Section {{ s.section_number }}
                 <br>
-                {{ s.semester_name }} {{ s.year }} · {{ s.day }} {{ s.start_time }}–{{ s.end_time }}
+
+                {{ s.semester_name }} {{ s.year }} · {{ s.day }}
+                {{ s.start_time }}–{{ s.end_time }}
                 <br>
+
                 {{ s.capacity - s.enrolled_count }} seats available
             </p>
+
         {% else %}
             <p>
                 {{ 'No sections available.' if selected else 'Select a course to see its sections.' }}
