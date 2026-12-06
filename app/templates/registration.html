@@ -8,7 +8,7 @@
 
 <div class="split">
 
-    <!-- Available sections for registration -->
+    <!-- Sections the student can register in -->
     <section class="panel">
         <h2>Available sections</h2>
 
@@ -18,7 +18,8 @@
                     <th>Course</th>
                     <th>Semester</th>
                     <th>Time</th>
-                    <th>Seats</th>
+                    <th>Credits</th>
+                    <th>Seats left</th>
                     <th>Action</th>
                 </tr>
             </thead>
@@ -27,23 +28,17 @@
                 {% for s in sections %}
                     <tr>
                         <td>{{ s.course_code }} / {{ s.section_number }}</td>
-
                         <td>{{ s.semester_name }} {{ s.year }}</td>
-
-                        <td>
-                            {{ s.day }} {{ s.start_time }}–{{ s.end_time }}
-                        </td>
-
+                        <td>{{ s.day }} {{ s.start_time }}–{{ s.end_time }}</td>
+                        <td>{{ s.credit_hours }}</td>
                         <td>{{ s.capacity - s.enrolled_count }}</td>
-
                         <td>
                             <form method="post"
                                   action="{{ url_for('registration.submit', section_id=s.section_id) }}">
-
-                                <input type="hidden" name="csrf"
-                                       value="{{ session.csrf }}">
-
-                                <button>Register</button>
+                                <input type="hidden" name="csrf" value="{{ session.csrf }}">
+                                <button {% if s.enrolled_count >= s.capacity %}disabled{% endif %}>
+                                    Register
+                                </button>
                             </form>
                         </td>
                     </tr>
@@ -52,21 +47,21 @@
         </table>
     </section>
 
-    <!-- Registration requirements -->
+    <!-- Registration rules -->
     <section class="panel">
         <h2>Registration rules</h2>
 
-        <p>CGPA ≥ 2.0: 20 credits; otherwise 13.</p>
+        <p>CGPA ≥ 2.0: up to 20 credits; otherwise up to 13 credits.</p>
 
         <p>
-            Pass prerequisites, avoid overlapping times and duplicate courses.
-            Seats must be available and the Add/Drop period open.
+            You must pass the prerequisites, avoid overlapping times and
+            duplicate courses, and register while the Add/Drop period is open.
         </p>
     </section>
 
 </div>
 
-<!-- Student's registered schedule -->
+<!-- Registered sections of the student -->
 <section class="panel">
     <h2>Registered schedule</h2>
 
@@ -74,12 +69,8 @@
         {% for s in active %}
             <div class="schedule">
                 <b>{{ s.course_code }}</b>
-
-                <p>
-                    {{ s.day }} {{ s.start_time }}–{{ s.end_time }}
-                </p>
+                <p>{{ s.day }} {{ s.start_time }}–{{ s.end_time }}</p>
             </div>
-
         {% else %}
             <p>No registered sections.</p>
         {% endfor %}
