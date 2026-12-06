@@ -2,42 +2,41 @@ from app.db import get_db
 from app.services.validation_service import validate
 
 
-# Register a student in a course section
+# Register a student in a section, returns a list of errors (empty = success)
 def register(student_id, section_id):
     db = get_db()
 
     try:
+        # take the write lock first so two students cannot take the last seat
         db.execute('BEGIN IMMEDIATE')
 
-        # Retrieve the selected section and its credit hours
         section = db.execute(
-            'SELECT s.*, c.credit_hours '
-            'FROM Sections s '
+            'SELECT s.*, c.credit_hours FROM Sections s '
             'JOIN Courses c USING(course_id) '
-            'WHERE section_id=?',
+            'WHERE s.section_id=?',
             (section_id,)
         ).fetchone()
 
-        # Check registration requirements
-        errors = validate(student_id, section) if section else ['Section not found.']
+        if section is None:
+            db.rollback()
+            return ['Section not found.']
 
+        errors = validate(student_id, section)
         if errors:
             db.rollback()
             return errors
 
-        # Reserve a seat if the section has available capacity
-        changed = db.execute(
-            'UPDATE Sections '
-            'SET enrolled_count=enrolled_count+1 '
+        # reserve the seat
+        updated = db.execute(
+            'UPDATE Sections SET enrolled_count=enrolled_count+1 '
             'WHERE section_id=? AND enrolled_count<capacity',
             (section_id,)
         ).rowcount
 
-        if changed != 1:
+        if updated != 1:
             db.rollback()
             return ['Section is full.']
 
-        # Create the student's enrollment record
         db.execute(
             'INSERT INTO Enrollments(student_id, section_id) VALUES (?, ?)',
             (student_id, section_id)
@@ -47,6 +46,5 @@ def register(student_id, section_id):
         return []
 
     except Exception:
-        # Undo changes if an unexpected error occurs
         db.rollback()
         raise
