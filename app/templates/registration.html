@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<header>Academic portal / Registration</header>
+<h1>Course Registration</h1>
+
+<div class="split">
+
+    <!-- Available course sections -->
+    <section class="panel">
+        <h2>Available sections</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Course</th>
+                    <th>Semester</th>
+                    <th>Time</th>
+                    <th>Seats</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for s in sections %}
+                    <tr>
+                        <td>{{ s.course_code }} / {{ s.section_number }}</td>
+                        <td>{{ s.semester_name }} {{ s.year }}</td>
+                        <td>{{ s.day }} {{ s.start_time }}–{{ s.end_time }}</td>
+                        <td>{{ s.capacity - s.enrolled_count }}</td>
+
+                        <td>
+                            <form method="post"
+                                  action="{{ url_for('registration.submit', section_id=s.section_id) }}">
+
+                                <input type="hidden" name="csrf" value="{{ session.csrf }}">
+                                <button>Register</button>
+
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+
+    <!-- Registration rules -->
+    <section class="panel">
+        <h2>Registration rules</h2>
+
+        <p>CGPA ≥ 2.0: 20 credits; otherwise 13.</p>
+
+        <p>
+            Pass prerequisites, avoid overlapping times and duplicate courses.
+            Seats must be available and the Add/Drop period open.
+        </p>
+    </section>
+
+</div>
+
+<!-- Student's registered schedule -->
+<section class="panel">
+    <h2>Registered schedule</h2>
+
+    <div class="cards">
+        {% for s in active %}
+            <div class="schedule">
+                <b>{{ s.course_code }}</b>
+                <p>{{ s.day }} {{ s.start_time }}–{{ s.end_time }}</p>
+            </div>
+        {% else %}
+            <p>No registered sections.</p>
+        {% endfor %}
+    </div>
+</section>
+
+{% endblock %}

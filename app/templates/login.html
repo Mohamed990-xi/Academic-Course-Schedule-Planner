@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="login">
+
+    <!-- Introduction section -->
+    <section class="intro">
+        <h2>Zewail City</h2>
+        <h1>Academic Course & Schedule Planner</h1>
+        <p>Plan your semester, explore courses and manage your academic journey.</p>
+    </section>
+
+    <!-- Login form -->
+    <section class="panel">
+        <h1>Welcome back</h1>
+        <p>Log in to your academic account.</p>
+
+        <form method="post">
+            <input type="hidden" name="csrf" value="{{ session.csrf }}">
+
+            <label>
+                Account type
+                <select name="role">
+                    <option value="student">Student</option>
+                    <option value="admin">Administrator</option>
+                </select>
+            </label>
+
+            <label>
+                Email
+                <input name="email"
+                       type="email"
+                       required
+                       autocomplete="username">
+            </label>
+
+            <label>
+                Password
+                <input id="password"
+                       name="password"
+                       type="password"
+                       required
+                       autocomplete="current-password">
+            </label>
+
+            <!-- Show or hide password -->
+            <label>
+                <input type="checkbox"
+                       onclick="document.getElementById('password').type = this.checked ? 'text' : 'password'">
+                Show password
+            </label>
+
+            <button>Log in</button>
+
+        </form>
+    </section>
+
+</div>
+
+{% endblock %}
