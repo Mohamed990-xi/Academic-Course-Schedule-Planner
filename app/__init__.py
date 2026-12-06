@@ -1,35 +1,53 @@
-from flask import Flask
+import secrets
 from pathlib import Path
-
+from flask import Flask, session, request, abort, redirect, url_for
 from config import Config
-from app.db import init_app, get_db
+from app.db import init_app
 
 
 def create_app(test_config=None):
-
     app = Flask(__name__)
-
     app.config.from_object(Config)
 
-    if test_config is not None:
+    # Apply custom configuration when testing
+    if test_config:
         app.config.update(test_config)
 
-    Path(app.config["DATABASE"]).parent.mkdir(
+    # Make sure the database directory exists
+    Path(app.config['DATABASE']).parent.mkdir(
         parents=True,
         exist_ok=True
     )
 
+    # Generate a secret key if one is not configured
+    if not app.secret_key:
+        app.secret_key = secrets.token_hex(32)
+
     init_app(app)
 
-    @app.get("/")
+    # Import and register the application blueprints
+    from app.controllers.auth_controller import auth_bp
+    from app.controllers.course_controller import course_bp
+    from app.controllers.registration_controller import registration_bp
+
+    for bp in (auth_bp, course_bp, registration_bp):
+        app.register_blueprint(bp)
+
+    # Protect POST requests against CSRF attacks
+    @app.before_request
+    def csrf():
+        if 'csrf' not in session:
+            session['csrf'] = secrets.token_hex(32)
+
+        if request.method == 'POST' and not secrets.compare_digest(
+            request.form.get('csrf', ''),
+            session['csrf']
+        ):
+            abort(400)
+
+    # Redirect the home page to the login page
+    @app.get('/')
     def index():
-        return "Academic Course & Schedule Planner"
-
-    @app.get("/db-test")
-    def database_test():
-        db = get_db()
-        db.execute("SELECT 1")
-
-        return "Database connection successful"
+        return redirect(url_for('auth.login'))
 
     return app

@@ -1,0 +1,247 @@
+/* Main theme colors */
+:root {
+    --navy: #172e50;
+    --teal: #18a7b5;
+    --line: #dce5ed;
+    --bg: #f4f7fa;
+}
+
+/* General page styling */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font: 15px/1.5 system-ui, Arial, sans-serif;
+    color: var(--navy);
+    background: var(--bg);
+}
+
+/* Sidebar navigation */
+aside {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 230px;
+    background: var(--navy);
+    color: white;
+    padding: 28px 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+aside h2 {
+    margin: 0;
+}
+
+aside nav {
+    flex: 1;
+    margin-top: 40px;
+}
+
+aside a {
+    display: block;
+    color: white;
+    text-decoration: none;
+    padding: 13px;
+    border-radius: 8px;
+}
+
+aside a:hover {
+    background: #ffffff20;
+}
+
+/* Main portal content */
+.portal {
+    margin-left: 230px;
+    padding: 32px;
+    max-width: 1600px;
+}
+
+header {
+    color: #65788c;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 15px;
+}
+
+h1 {
+    font-size: 30px;
+    margin: 22px 0;
+}
+
+h2 {
+    font-size: 19px;
+}
+
+/* Content panels and grid layouts */
+.panel {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 22px;
+    margin-bottom: 18px;
+    overflow: auto;
+}
+
+.cards,
+.split {
+    display: grid;
+    gap: 18px;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+.split {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+
+/* Form fields */
+label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 14px;
+}
+
+input:not([type=checkbox]),
+select {
+    display: block;
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #bccbd9;
+    border-radius: 7px;
+    margin-top: 5px;
+    font: inherit;
+}
+
+/* Buttons and links */
+button {
+    background: var(--teal);
+    color: #102c40;
+    border: 0;
+    border-radius: 7px;
+    padding: 11px 19px;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+button:hover {
+    filter: brightness(.92);
+}
+
+a {
+    color: #087c8b;
+    font-weight: 600;
+}
+
+/* Table styling */
+table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 14px;
+}
+
+td,
+th {
+    text-align: left;
+    padding: 12px 8px;
+    border-bottom: 1px solid var(--line);
+}
+
+th {
+    background: #edf4f8;
+}
+
+/* Search and filter controls */
+.filters {
+    display: flex;
+    gap: 14px;
+    align-items: end;
+    flex-wrap: wrap;
+}
+
+.filters label {
+    flex: 1;
+    min-width: 100px;
+    margin: 0;
+}
+
+/* Success and error messages */
+.notice {
+    padding: 12px 18px;
+    border-radius: 8px;
+    background: #e1f6ee;
+}
+
+.error {
+    background: #fde8e7;
+    color: #9b2424;
+}
+
+/* Login page layout */
+.login {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+}
+
+.intro {
+    background: var(--navy);
+    color: white;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 10%;
+}
+
+.intro h1 {
+    font-size: 42px;
+}
+
+.login .panel {
+    margin: 8%;
+    padding: 40px;
+}
+
+.login button {
+    width: 100%;
+}
+
+/* Student schedule */
+.schedule {
+    background: #e5f6f7;
+    border-left: 4px solid var(--teal);
+    padding: 15px;
+}
+
+/* Responsive layout for smaller screens */
+@media (max-width: 800px) {
+    aside {
+        position: static;
+        width: auto;
+    }
+
+    aside nav {
+        margin: 8px 0;
+    }
+
+    .portal {
+        margin: 0;
+        padding: 15px;
+    }
+
+    .split,
+    .login {
+        grid-template-columns: 1fr;
+    }
+
+    .intro {
+        min-height: auto;
+        padding: 25px;
+    }
+
+    .login .panel {
+        margin: 15px;
+    }
+}

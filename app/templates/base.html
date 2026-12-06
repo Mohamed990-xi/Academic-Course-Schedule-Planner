@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Academic Course & Schedule Planner</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <!-- Sidebar for logged-in users -->
+    {% if session.get('user_id') %}
+        <aside>
+            <h2>Zewail City</h2>
+            <small>Academic Planner</small>
+
+            <nav>
+                <a href="{{ url_for('auth.student_dashboard' if session.role == 'student' else 'auth.admin_dashboard') }}">
+                    Dashboard
+                </a>
+
+                {% if session.role == 'student' %}
+                    <a href="{{ url_for('course.catalog') }}">Course Catalog</a>
+                    <a href="{{ url_for('registration.index') }}">Course Registration</a>
+                {% endif %}
+            </nav>
+
+            <!-- Logout form -->
+            <form action="{{ url_for('auth.logout') }}" method="post">
+                <input type="hidden" name="csrf" value="{{ session.csrf }}">
+                <button>Log out</button>
+            </form>
+        </aside>
+    {% endif %}
+
+    <!-- Main page content -->
+    <main class="{{ 'portal' if session.get('user_id') else 'public' }}">
+
+        <!-- Display feedback messages -->
+        {% for category, message in get_flashed_messages(with_categories=true) %}
+            <p class="notice {{ category }}" role="alert">{{ message }}</p>
+        {% endfor %}
+
+        {% block content %}
+        {% endblock %}
+
+    </main>
+
+</body>
+
+</html>

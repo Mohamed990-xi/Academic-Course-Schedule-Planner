@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<header>Academic portal / Dashboard</header>
+<h1>Welcome, {{ session.name }}</h1>
+
+{% if session.role == 'student' %}
+
+    <!-- Student academic summary -->
+    <div class="cards">
+
+        <section class="panel">
+            Registered sections
+            <h2>{{ sections|length }}</h2>
+        </section>
+
+        <section class="panel">
+            CGPA
+            <h2>{{ '%.2f'|format(gpa) if gpa is not none else 'N/A' }}</h2>
+        </section>
+
+        <section class="panel">
+            Registered credits
+            <h2>{{ sections|sum(attribute='credit_hours') }}</h2>
+        </section>
+
+    </div>
+
+    <!-- Registered courses and schedule -->
+    <section class="panel">
+        <h2>Registered courses</h2>
+
+        {% for s in sections %}
+            <p>
+                {{ s.course_code }} — {{ s.day }} {{ s.start_time }}–{{ s.end_time }}
+            </p>
+        {% else %}
+            <p>No active enrollments.</p>
+        {% endfor %}
+
+        <a href="{{ url_for('course.catalog') }}">
+            Explore course catalog
+        </a>
+    </section>
+
+{% else %}
+
+    <!-- Administrator dashboard -->
+    <section class="panel">
+        <h2>Administrator dashboard</h2>
+        <p>Management modules are assigned to the administrator module owner.</p>
+    </section>
+
+{% endif %}
+
+{% endblock %}

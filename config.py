@@ -5,9 +5,12 @@ BASE_DIR = Path(__file__).resolve().parent
 
 
 class Config:
-    SECRET_KEY = os.environ.get("SECRET_KEY")
+    # Database location
+    DATABASE = BASE_DIR / 'instance' / 'academic_planner.db'
 
-    DATABASE = BASE_DIR / "instance" / "academic_planner.db"
+    # Application secret key
+    SECRET_KEY = os.getenv('SECRET_KEY')
 
+    # Session cookie security settings
     SESSION_COOKIE_HTTPONLY = True
-    SESSION_COOKIE_SAMESITE = "Lax"
+    SESSION_COOKIE_SAMESITE = 'Lax'
