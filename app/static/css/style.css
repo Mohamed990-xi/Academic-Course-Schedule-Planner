@@ -292,3 +292,21 @@ th {
 aside nav {
     overflow: auto;
 }
+/* Semester planner preview */
+.planner-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+}
+
+.planner-option[hidden] {
+    display: none;
+}
+
+.planner-option input {
+    width: auto;
+    margin-top: 5px;
+}

@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block content %}
+<header>Student portal / Semester planner</header>
+<h1>Semester Planner</h1>
+<p>Create or edit a draft before official registration.</p>
+<div class="panel">
+    <form method="get">
+        <label for="semester">Academic semester</label>
+        <select id="semester" name="semester_id">
+            {% for semester in semesters %}
+                <option value="{{ semester.semester_id }}"
+                    {% if semester.semester_id == semester_id %}selected{% endif %}>
+                    {{ semester.semester_name }} {{ semester.year }}
+                </option>
+            {% endfor %}
+        </select>
+        <button>Browse sections</button>
+    </form>
+</div>
+<form method="post">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+    <input type="hidden" name="semester_id" value="{{ semester_id }}">
+    {% if plan_id %}<input type="hidden" name="plan_id" value="{{ plan_id }}">{% endif %}
+<div class="split">
+    <section class="panel">
+        <h2>Available sections</h2>
+        <label for="search">Search courses</label>
+        <input id="search" type="search" placeholder="Course code or title">
+        {% for section in sections %}
+            <label class="planner-option" data-search="{{ section.course_code }} {{ section.course_name }}">
+                <input type="checkbox" class="planner-choice" name="section_ids" value="{{ section.section_id }}"
+                    {% if section.section_id in selected %}checked{% endif %}
+                    data-credits="{{ section.credit_hours }}"
+                    data-label="{{ section.course_code }} · Section {{ section.section_number }} · {{ section.day }} {{ section.start_time }}–{{ section.end_time }}">
+                <span><strong>{{ section.course_code }} — {{ section.course_name }}</strong><br>
+                Section {{ section.section_number }} · {{ section.credit_hours }} credits<br>
+                {{ section.day }} {{ section.start_time }}–{{ section.end_time }}</span>
+            </label>
+        {% else %}
+            <p>No sections available for this semester.</p>
+        {% endfor %}
+    </section>
+    <section class="panel">
+        <h2>Draft preview</h2>
+        <p><strong id="credit-total">0</strong> planned credits</p>
+        <ul id="selected-sections"></ul>
+        <p>Draft only. No seats are reserved.</p>
+        <button type="submit" {% if not semester_id %}disabled{% endif %}>{{ "Save changes" if plan_id else "Save draft" }}</button>
+        <a href="{{ url_for('plan.index', semester_id=semester_id) }}">New draft</a>
+        <h2>Saved drafts</h2>
+        {% for draft in drafts %}
+            <p><a href="{{ url_for('plan.index', plan_id=draft.plan_id) }}">{{ draft.semester_name }} {{ draft.year }} · Draft #{{ draft.plan_id }} — Edit</a></p>
+        {% else %}
+            <p>No saved drafts.</p>
+        {% endfor %}
+    </section>
+</div>
+</form>
+<script src="{{ url_for('static', filename='js/planner.js') }}"></script>
+{% endblock %}
