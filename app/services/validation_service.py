@@ -1,7 +1,8 @@
 from app.db import get_db
 from app.models.course import prerequisites
 from app.models.enrollment import active_sections
-from app.services.gpa_service import cgpa, latest_grades, POINTS
+from app.services.gpa_service import cgpa
+from app.services.academic_service import passed_courses
 from datetime import datetime
 
 
@@ -30,13 +31,10 @@ def validate(student_id, section):
         errors.append('Section is full.')
 
     # Check whether the student has passed all prerequisites
-    grades = latest_grades(student_id)
+    passed = passed_courses(student_id)
 
     for p in prerequisites(section['course_id']):
-        if (
-            p['course_id'] not in grades
-            or POINTS[grades[p['course_id']]['grade']] <= 0
-        ):
+        if p['course_id'] not in passed:
             errors.append('Missing prerequisite: ' + p['course_code'])
 
     # Retrieve active enrollments for the same semester

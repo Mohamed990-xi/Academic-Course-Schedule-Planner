@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<header>Academic portal / Recommendations</header>
+<div class="page-heading">
+    <div>
+        <h1>Course Recommendations</h1>
+        <p class="muted">Courses you have not passed and whose prerequisites you have completed.</p>
+    </div>
+    <a class="button-link secondary-button" href="{{ url_for('course.catalog') }}">Full catalog</a>
+</div>
+
+{% if recommendations %}
+<div class="section-heading recommendation-summary">
+    <h2>Eligible courses</h2>
+    <span class="muted">{{ recommendations|length }} available</span>
+</div>
+<div class="recommendation-grid">
+    {% for item in recommendations %}
+    <article class="panel recommendation-card">
+        <div class="section-heading">
+            <strong class="course-code">{{ item.course.course_code }}</strong>
+            <span class="status-chip">Eligible</span>
+        </div>
+        <h2>{{ item.course.course_name }}</h2>
+        <p>{{ item.course.credit_hours }} credit hours</p>
+        <p class="muted">
+            {% if item.prerequisites %}
+                Passed prerequisites:
+                {% for prerequisite in item.prerequisites %}
+                {{ prerequisite.course_code }}{% if not loop.last %}, {% endif %}
+                {% endfor %}
+            {% else %}
+                No prerequisites required
+            {% endif %}
+        </p>
+        <a class="button-link" href="{{ url_for('course.catalog', selected=item.course.course_id) }}">
+            View course sections
+        </a>
+    </article>
+    {% endfor %}
+</div>
+<p class="muted">Recommendations do not reserve seats. Registration still checks time conflicts, capacity, the credit limit, and the Add/Drop period.</p>
+{% else %}
+<section class="panel empty-state">
+    <h2>No eligible courses found</h2>
+    <p>Check the catalog or review your academic progress.</p>
+    <a class="button-link" href="{{ url_for('course.catalog') }}">Browse courses</a>
+</section>
+{% endif %}
+{% endblock %}

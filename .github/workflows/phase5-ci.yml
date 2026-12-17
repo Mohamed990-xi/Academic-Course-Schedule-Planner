@@ -1,0 +1,48 @@
+name: Phase 5 CI
+
+'on':
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+          cache: pip
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Run automated tests
+        run: python -m pytest -q
+
+      - name: Build Docker image
+        run: docker build -t academic-planner:ci .
+
+      - name: Start and verify the container
+        run: |
+          docker run -d --name academic-ci \
+            -p 127.0.0.1:5000:5000 \
+            -e SECRET_KEY="$(python -c 'import secrets; print(secrets.token_hex(32))')" \
+            -e DEMO_DATA=1 \
+            academic-planner:ci
+          python scripts/smoke_http.py http://127.0.0.1:5000
+
+      - name: Show container logs on failure
+        if: failure()
+        run: docker logs academic-ci || true
+
+      - name: Clean up container
+        if: always()
+        run: docker rm -f academic-ci || true

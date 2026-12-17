@@ -33,9 +33,19 @@ def create_app(test_config=None):
     from app.controllers.admin_controller import admin_bp
 
     from app.controllers.plan_controller import plan_bp
+    from app.controllers.academic_controller import academic_bp
+    from app.controllers.timetable_controller import timetable_bp
 
     # Register all application modules
-    for bp in (auth_bp, course_bp, registration_bp, admin_bp, plan_bp):
+    for bp in (
+        auth_bp,
+        course_bp,
+        registration_bp,
+        admin_bp,
+        plan_bp,
+        academic_bp,
+        timetable_bp
+    ):
         app.register_blueprint(bp)
 
     # Protect POST requests against CSRF attacks

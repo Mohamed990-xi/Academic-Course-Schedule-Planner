@@ -68,16 +68,24 @@
 
 <!-- Student's registered schedule -->
 <section class="panel">
-    <h2>Registered schedule</h2>
+    <div class="section-heading">
+        <h2>Registered schedule</h2>
+        <a href="{{ url_for('timetable.index') }}">View weekly timetable</a>
+    </div>
 
     <div class="cards">
         {% for s in active %}
             <div class="schedule">
                 <b>{{ s.course_code }}</b>
-
-                <p>
-                    {{ s.day }} {{ s.start_time }}–{{ s.end_time }}
-                </p>
+                <p>{{ s.course_name }}</p>
+                <p>{{ s.semester_name }} {{ s.year }} · Section {{ s.section_number }}</p>
+                <p>{{ s.day }} {{ s.start_time }}–{{ s.end_time }}</p>
+                <form method="post"
+                      action="{{ url_for('registration.drop', enrollment_id=s.enrollment_id) }}"
+                      onsubmit="return confirm('Drop this course and release the seat?');">
+                    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+                    <button type="submit" class="danger">Drop course</button>
+                </form>
             </div>
 
         {% else %}

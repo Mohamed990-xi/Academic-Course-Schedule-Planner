@@ -1,3 +1,15 @@
+# Academic Course & Schedule Planner — Phase 5
+
+Mohamed's baseline Phase 5 extension adds course dropping, graduation
+progress, course recommendations, weekly timetable and PDF export.
+Original Phase 4 features are retained. See [the Phase 5 module guide](MOHAMED_PHASE5_GUIDE.md)
+for setup, design decisions, testing, Docker, and integration instructions.
+
+This is not yet the integrated Phase 5 submission. The remaining team
+modules, final NFR evidence and final report must be completed.
+
+---
+
 # Phase 4 — Learning Prototype
 
 This project is a separate reference implementation covering
