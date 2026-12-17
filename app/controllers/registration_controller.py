@@ -1,7 +1,8 @@
+from app.repositories.factory import repositories
 from flask import Blueprint, session, render_template, redirect, url_for, flash
 from app.controllers.auth_controller import role_required
-from app.models.section import sections
-from app.models.enrollment import active_sections
+
+
 from app.services.registration_service import register, drop_enrollment
 
 
@@ -14,8 +15,8 @@ registration_bp = Blueprint('registration', __name__)
 def index():
     return render_template(
         'registration.html',
-        sections=sections(),
-        active=active_sections(session['user_id'])
+        sections=repositories().section.sections(),
+        active=repositories().enrollment.active_sections(session['user_id'])
     )
 
 

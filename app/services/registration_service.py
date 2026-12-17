@@ -1,130 +1,66 @@
 from datetime import datetime
 
-from app.db import get_db
+from app.repositories.factory import repositories
 from app.services.validation_service import validate
 
 
-# Register a student in a course section
+class RegistrationRejected(Exception):
+    """A business-rule rejection that must roll back the unit of work."""
+
+    def __init__(self, errors):
+        super().__init__('; '.join(errors))
+        self.errors = errors
+
+
 def register(student_id, section_id):
-    db = get_db()
+    repo = repositories()
 
     try:
-        db.execute('BEGIN IMMEDIATE')
+        with repo.unit_of_work.transaction():
+            section = repo.enrollment.section_for_registration(section_id)
+            errors = validate(student_id, section) if section else ['Section not found.']
 
-        # Retrieve the selected section and its credit hours
-        section = db.execute(
-            'SELECT s.*, c.credit_hours '
-            'FROM Sections s '
-            'JOIN Courses c USING(course_id) '
-            'WHERE section_id=?',
-            (section_id,)
-        ).fetchone()
+            if errors:
+                raise RegistrationRejected(errors)
 
-        # Check registration requirements
-        errors = validate(student_id, section) if section else ['Section not found.']
+            if repo.enrollment.reserve_seat(section_id) != 1:
+                raise RegistrationRejected(['Section is full.'])
 
-        if errors:
-            db.rollback()
-            return errors
+            repo.enrollment.create_enrollment(student_id, section_id)
 
-        # Reserve a seat if the section has available capacity
-        changed = db.execute(
-            'UPDATE Sections '
-            'SET enrolled_count=enrolled_count+1 '
-            'WHERE section_id=? AND enrolled_count<capacity',
-            (section_id,)
-        ).rowcount
+    except RegistrationRejected as error:
+        return error.errors
 
-        if changed != 1:
-            db.rollback()
-            return ['Section is full.']
-
-        # Create the student's enrollment record
-        db.execute(
-            'INSERT INTO Enrollments(student_id, section_id) VALUES (?, ?)',
-            (student_id, section_id)
-        )
-
-        db.commit()
-        return []
-
-    except Exception:
-        # Undo changes if an unexpected error occurs
-        db.rollback()
-        raise
+    return []
 
 
 def drop_enrollment(student_id, enrollment_id):
-    """Drop a student's active enrollment and release its seat together."""
-    db = get_db()
+    repo = repositories()
 
     try:
-        db.execute('BEGIN IMMEDIATE')
+        with repo.unit_of_work.transaction():
+            enrollment = repo.enrollment.active_enrollment(student_id, enrollment_id)
 
-        enrollment = db.execute(
-            """
-            SELECT e.section_id, s.semester_id
-            FROM Enrollments e
-            JOIN Sections s USING(section_id)
-            WHERE e.enrollment_id = ?
-              AND e.student_id = ?
-              AND e.status = 'Active'
-            """,
-            (enrollment_id, student_id)
-        ).fetchone()
+            if enrollment is None:
+                raise RegistrationRejected(['Active enrollment not found.'])
 
-        if enrollment is None:
-            db.rollback()
-            return ['Active enrollment not found.']
+            period = repo.enrollment.registration_period(enrollment['semester_id'])
+            now = datetime.now()
 
-        period = db.execute(
-            """
-            SELECT start_datetime, end_datetime
-            FROM AddDropPeriods
-            WHERE semester_id = ?
-            """,
-            (enrollment['semester_id'],)
-        ).fetchone()
+            if not period or not (
+                datetime.fromisoformat(period['start_datetime'])
+                <= now
+                <= datetime.fromisoformat(period['end_datetime'])
+            ):
+                raise RegistrationRejected(['Add/Drop period is closed.'])
 
-        now = datetime.now()
-        if not period or not (
-            datetime.fromisoformat(period['start_datetime'])
-            <= now
-            <= datetime.fromisoformat(period['end_datetime'])
-        ):
-            db.rollback()
-            return ['Add/Drop period is closed.']
+            if repo.enrollment.mark_dropped(student_id, enrollment_id) != 1:
+                raise RegistrationRejected(['Unable to drop enrollment.'])
 
-        updated = db.execute(
-            """
-            UPDATE Enrollments
-            SET status = 'Dropped'
-            WHERE enrollment_id = ? AND student_id = ?
-              AND status = 'Active'
-            """,
-            (enrollment_id, student_id)
-        )
+            if repo.enrollment.release_seat(enrollment['section_id']) != 1:
+                raise RegistrationRejected(['Unable to release the section seat.'])
 
-        if updated.rowcount != 1:
-            db.rollback()
-            return ['Unable to drop enrollment.']
+    except RegistrationRejected as error:
+        return error.errors
 
-        released = db.execute(
-            """
-            UPDATE Sections
-            SET enrolled_count = enrolled_count - 1
-            WHERE section_id = ? AND enrolled_count > 0
-            """,
-            (enrollment['section_id'],)
-        )
-
-        if released.rowcount != 1:
-            db.rollback()
-            return ['Unable to release the section seat.']
-
-        db.commit()
-        return []
-
-    except Exception:
-        db.rollback()
-        raise
+    return []

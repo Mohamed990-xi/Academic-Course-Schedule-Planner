@@ -1,5 +1,6 @@
-from app.models.forecast import forecast_draft
-from app.models.grade import official_attempts
+from app.repositories.factory import repositories
+
+
 from app.services.gpa_service import (
     POINTS,
     latest_by_course,
@@ -10,13 +11,13 @@ from app.services.gpa_service import (
 
 
 def prediction_context(student_id, plan_id):
-    draft = forecast_draft(student_id, plan_id)
+    draft = repositories().forecast.forecast_draft(student_id, plan_id)
 
     if draft is None:
         raise LookupError('Draft not found.')
 
     semester = draft['semester']
-    official = recognized_attempts(official_attempts(student_id))
+    official = recognized_attempts(repositories().grade.official_attempts(student_id))
 
     # A forecast for an earlier term must not replace later official grades.
     history = [

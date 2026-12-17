@@ -1,74 +1,91 @@
+"""Application Factory: configure and assemble independent Flask apps."""
+import os
 import secrets
+from collections.abc import Mapping
 from pathlib import Path
-from flask import Flask, session, request, abort, redirect, url_for
-from config import Config
+from tempfile import TemporaryDirectory
+
+from flask import Flask, abort, redirect, request, session, url_for
+
+from config import CONFIGURATIONS
 from app.db import init_app
+from app.controllers import register_blueprints
+from app.repositories.factory import RepositoryFactory
+from app.adapters.pdf_adapter import ReportLabPdfAdapter
 
 
-# Create and configure the Flask application
-def create_app(test_config=None):
+def create_app(config_name=None, test_config=None, *, repository_factory=None, pdf_exporter=None):
+    """Create a configured app with injectable persistence and PDF dependencies.
+
+    Existing create_app({...}) calls are supported for the Phase 5 test suite.
+    """
+    if isinstance(config_name, Mapping):
+        if test_config is not None:
+            raise TypeError('Provide configuration overrides only once.')
+        test_config = dict(config_name)
+        config_name = None
+
+    overrides = dict(test_config or {})
+
+    if config_name is None:
+        config_name = (
+            'testing' if overrides.get('TESTING')
+            else os.getenv('APP_CONFIG', 'development')
+        )
+
+    if config_name not in CONFIGURATIONS:
+        raise ValueError(f'Unknown configuration profile: {config_name}')
+
     app = Flask(__name__)
-    app.config.from_object(Config)
+    profile = CONFIGURATIONS[config_name]
+    app.config.from_object(profile)
+    app.config.update(profile.environment_overrides())
+    app.config.update(overrides)
+    app.config['CONFIG_NAME'] = config_name
 
-    # Apply test configuration when provided
-    if test_config:
-        app.config.update(test_config)
+    if app.testing:
+        # Each testing app gets its own disposable file unless explicitly provided.
+        if 'DATABASE' not in overrides:
+            directory = TemporaryDirectory(prefix='academic-tests-')
+            app.extensions['test_database_directory'] = directory
+            app.config['DATABASE'] = Path(directory.name) / 'test.db'
+        if 'SESSION_COOKIE_SECURE' not in overrides:
+            app.config['SESSION_COOKIE_SECURE'] = False
 
-    # Make sure the database directory exists
-    Path(app.config['DATABASE']).parent.mkdir(
-        parents=True,
-        exist_ok=True
-    )
+    if config_name == 'production' and not app.secret_key:
+        raise RuntimeError('Set SECRET_KEY before starting production.')
 
-    # Generate a secret key if one is not configured
     if not app.secret_key:
         app.secret_key = secrets.token_hex(32)
 
+    Path(app.config['DATABASE']).parent.mkdir(parents=True, exist_ok=True)
+
     init_app(app)
+    app.extensions['repositories'] = (
+        repository_factory if repository_factory is not None
+        else RepositoryFactory()
+    )
+    app.extensions['pdf_exporter'] = (
+        pdf_exporter if pdf_exporter is not None
+        else ReportLabPdfAdapter()
+    )
 
-    # Import application blueprints
-    from app.controllers.auth_controller import auth_bp
-    from app.controllers.course_controller import course_bp
-    from app.controllers.registration_controller import registration_bp
-    from app.controllers.admin_controller import admin_bp
+    register_blueprints(app)
+    register_request_hooks(app)
+    return app
 
-    from app.controllers.plan_controller import plan_bp
-    from app.controllers.academic_controller import academic_bp
-    from app.controllers.timetable_controller import timetable_bp
-    from app.controllers.grade_controller import grades_bp
-    from app.controllers.review_controller import reviews_bp
-    from app.controllers.records_controller import records_bp
 
-    # Register all application modules
-    for bp in (
-        auth_bp,
-        course_bp,
-        registration_bp,
-        admin_bp,
-        plan_bp,
-        academic_bp,
-        timetable_bp,
-        grades_bp,
-        reviews_bp,
-        records_bp
-    ):
-        app.register_blueprint(bp)
-
-    # Protect POST requests against CSRF attacks
+def register_request_hooks(app):
     @app.before_request
     def csrf():
         if 'csrf' not in session:
             session['csrf'] = secrets.token_hex(32)
 
         if request.method == 'POST' and not secrets.compare_digest(
-            request.form.get('csrf', ''),
-            session['csrf']
+            request.form.get('csrf', ''), session['csrf']
         ):
             abort(400)
 
-    # Redirect the home page to the login page
     @app.get('/')
     def index():
         return redirect(url_for('auth.login'))
-
-    return app

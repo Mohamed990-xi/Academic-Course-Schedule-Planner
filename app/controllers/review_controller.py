@@ -1,7 +1,8 @@
+from app.repositories.factory import repositories
 from flask import Blueprint, abort, flash, redirect, render_template, request, session, url_for
 
 from app.controllers.auth_controller import role_required
-from app.models.review import admin_requests, request_counts, student_requests
+
 from app.services.review_service import REQUEST_TYPES, decide_request, submit_request
 
 
@@ -28,7 +29,7 @@ def student_index():
 
     return render_template(
         'academic/requests.html',
-        requests=student_requests(student_id),
+        requests=repositories().review.student_requests(student_id),
         request_types=REQUEST_TYPES
     )
 
@@ -43,8 +44,8 @@ def admin_index():
 
     return render_template(
         'admin/requests.html',
-        requests=admin_requests(None if status == 'All' else status),
-        counts=request_counts(),
+        requests=repositories().review.admin_requests(None if status == 'All' else status),
+        counts=repositories().review.request_counts(),
         selected_status=status
     )
 

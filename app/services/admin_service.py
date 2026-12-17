@@ -1,6 +1,5 @@
 from datetime import datetime, time
-from app.db import get_db
-from app.models.admin import save, remove
+from app.repositories.factory import repositories
 
 
 # Make sure numeric values are positive
@@ -15,10 +14,9 @@ def positive(value):
 
 # Add or update academic records
 def change(kind, form, ident=None):
-    db = get_db()
+    repo = repositories()
 
-    with db:
-        db.execute('BEGIN IMMEDIATE')
+    with repo.unit_of_work.transaction():
 
         # Validate course information
         if kind == 'courses':
@@ -62,16 +60,8 @@ def change(kind, form, ident=None):
 
             # Check existing enrollments before updating a section
             if ident is not None:
-                old = db.execute(
-                    'SELECT * FROM Sections WHERE section_id=?',
-                    (ident,)
-                ).fetchone()
-
-                active = db.execute(
-                    "SELECT COUNT(*) FROM Enrollments "
-                    "WHERE section_id=? AND status='Active'",
-                    (ident,)
-                ).fetchone()[0]
+                old = repo.admin.section_by_id(ident)
+                active = repo.admin.active_enrollment_count(ident)
 
                 # Prevent reducing capacity below existing enrollment
                 if old and values[3] < max(active, old['enrolled_count']):
@@ -82,10 +72,7 @@ def change(kind, form, ident=None):
                 # Prevent moving sections that have academic records
                 if (
                     old
-                    and db.execute(
-                        'SELECT 1 FROM Enrollments WHERE section_id=?',
-                        (ident,)
-                    ).fetchone()
+                    and repo.admin.section_has_history(ident)
                     and (values[0], values[1]) != (
                         old['course_id'], old['semester_id']
                     )
@@ -109,16 +96,15 @@ def change(kind, form, ident=None):
             )
 
         # Save the validated record
-        save(kind, values, ident)
+        repo.admin.save(kind, values, ident)
 
 
 # Delete an academic record
 def delete(kind, ident):
-    db = get_db()
+    repo = repositories()
 
-    with db:
-        db.execute('BEGIN IMMEDIATE')
-        remove(kind, ident)
+    with repo.unit_of_work.transaction():
+        repo.admin.remove(kind, ident)
 
 
 # Add or remove a course prerequisite
@@ -126,35 +112,19 @@ def prerequisite(course, required, delete=False):
     course = positive(course)
     required = positive(required)
 
-    db = get_db()
+    repo = repositories()
 
-    with db:
-        db.execute('BEGIN IMMEDIATE')
+    with repo.unit_of_work.transaction():
 
         # Remove an existing prerequisite
         if delete:
-            db.execute(
-                'DELETE FROM CoursePrerequisites '
-                'WHERE course_id=? AND prerequisite_course_id=?',
-                (course, required)
-            )
+            repo.admin.remove_prerequisite(course, required)
 
             return
 
         # Prevent self-referencing and circular prerequisites
-        if course == required or db.execute(
-            'WITH RECURSIVE chain(id) AS ('
-            'SELECT ? UNION '
-            'SELECT p.prerequisite_course_id '
-            'FROM CoursePrerequisites p '
-            'JOIN chain c ON p.course_id=c.id'
-            ') SELECT 1 FROM chain WHERE id=?',
-            (required, course)
-        ).fetchone():
+        if course == required or repo.admin.would_create_cycle(course, required):
             raise ValueError('Prerequisites cannot form a cycle.')
 
         # Save the new prerequisite relationship
-        db.execute(
-            'INSERT INTO CoursePrerequisites VALUES (?,?)',
-            (course, required)
-        )
+        repo.admin.add_prerequisite(course, required)

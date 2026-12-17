@@ -1,5 +1,4 @@
-from app.db import get_db
-from app.models.review import create_request, save_decision
+from app.repositories.factory import repositories
 
 
 REQUEST_TYPES = (
@@ -22,9 +21,9 @@ def submit_request(student_id, request_type, reason):
     if not reason or len(reason) > 1000:
         raise ValueError('Enter a reason of 1 to 1000 characters.')
 
-    db = get_db()
-    with db:
-        return create_request(student_id, request_type, reason)
+    repo = repositories()
+    with repo.unit_of_work.transaction():
+        return repo.review.create_request(student_id, request_type, reason)
 
 
 def decide_request(request_id, admin_id, decision, comment):
@@ -40,12 +39,11 @@ def decide_request(request_id, admin_id, decision, comment):
     if not comment or len(comment) > 1000:
         raise ValueError('Enter a decision comment of 1 to 1000 characters.')
 
-    db = get_db()
+    repo = repositories()
 
     # Only the first valid decision succeeds; no academic records are touched.
-    with db:
-        db.execute('BEGIN IMMEDIATE')
-        changed = save_decision(request_id, admin_id, decision, comment)
+    with repo.unit_of_work.transaction():
+        changed = repo.review.save_decision(request_id, admin_id, decision, comment)
 
         if changed != 1:
             raise ValueError('Request was not found or has already been reviewed.')
