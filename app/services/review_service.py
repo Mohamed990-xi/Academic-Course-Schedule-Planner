@@ -1,4 +1,5 @@
 from app.repositories.factory import repositories
+from app.services.notification_service import notify_review_decision
 
 
 REQUEST_TYPES = (
@@ -47,3 +48,5 @@ def decide_request(request_id, admin_id, decision, comment):
 
         if changed != 1:
             raise ValueError('Request was not found or has already been reviewed.')
+
+        notify_review_decision(repo, request_id, decision)

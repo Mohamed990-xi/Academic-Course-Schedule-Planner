@@ -4,7 +4,10 @@
 
 <header>Academic portal / Registration</header>
 
-<h1>Course Registration</h1>
+<div class="page-heading">
+    <h1>Course Registration</h1>
+    <a class="button-link secondary-button" href="{{ url_for('registration.waitlist') }}">My waitlist</a>
+</div>
 
 <div class="split">
 
@@ -37,6 +40,16 @@
                         <td>{{ s.capacity - s.enrolled_count }}</td>
 
                         <td>
+                            {% if s.enrolled_count >= s.capacity %}
+                                {% if s.section_id in waiting_ids %}
+                                <a class="button-link secondary-button" href="{{ url_for('registration.waitlist') }}">Waitlisted</a>
+                                {% else %}
+                                <form method="post" action="{{ url_for('registration.waitlist_join', section_id=s.section_id) }}">
+                                    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+                                    <button class="secondary-button evo-small">Join waitlist</button>
+                                </form>
+                                {% endif %}
+                            {% else %}
                             <form method="post"
                                   action="{{ url_for('registration.submit', section_id=s.section_id) }}">
 
@@ -45,6 +58,7 @@
 
                                 <button>Register</button>
                             </form>
+                            {% endif %}
                         </td>
                     </tr>
                 {% endfor %}

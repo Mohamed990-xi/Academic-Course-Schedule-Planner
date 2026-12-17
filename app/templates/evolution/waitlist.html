@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block content %}
+<header>Academic portal / Registration / Waitlist</header>
+<div class="page-heading">
+    <div>
+        <h1>Course Waitlist</h1>
+        <p class="muted">Monitor full sections. Your queue position does not reserve a seat.</p>
+    </div>
+    <a class="button-link" href="{{ url_for('registration.index') }}">Course registration</a>
+</div>
+
+{% if entries %}
+<div class="evo-grid">
+    {% for item in entries %}
+    <section class="panel evo-course">
+        <div class="evo-card-head">
+            <span class="evo-code">{{ item.course_code }} · Section {{ item.section_number }}</span>
+            <span class="evo-pill {% if item.available > 0 %}evo-available{% endif %}">
+                {% if item.available > 0 %}{{ item.available }} seat(s) open{% else %}Full{% endif %}
+            </span>
+        </div>
+        <h2>{{ item.course_name }}</h2>
+        <p class="muted">{{ item.semester_name }} {{ item.year }} · {{ item.day }} {{ item.start_time }}–{{ item.end_time }}</p>
+        <div class="evo-metrics">
+            <div><strong>#{{ item.position }}</strong><span>Current queue position</span></div>
+            <div><strong>{{ item.available }}</strong><span>Available seats</span></div>
+        </div>
+        <p class="muted">Joined {{ item.joined_at[:10] }}</p>
+        <div class="evo-actions">
+            {% if item.available > 0 %}
+            <a class="button-link" href="{{ url_for('registration.index') }}">Register if eligible</a>
+            {% endif %}
+            <form method="post" action="{{ url_for('registration.waitlist_cancel', section_id=item.section_id) }}">
+                <input type="hidden" name="csrf" value="{{ session.csrf }}">
+                <button class="secondary-button">Leave waitlist</button>
+            </form>
+        </div>
+    </section>
+    {% endfor %}
+</div>
+{% else %}
+<section class="panel evo-empty">
+    <h2>Your waitlist is empty</h2>
+    <p class="muted">Join a full section from the registration page during the Add/Drop period.</p>
+    <a class="button-link" href="{{ url_for('registration.index') }}">View sections</a>
+</section>
+{% endif %}
+{% endblock %}

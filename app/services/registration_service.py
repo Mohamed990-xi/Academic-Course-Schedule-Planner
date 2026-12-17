@@ -2,6 +2,7 @@ from datetime import datetime
 
 from app.repositories.factory import repositories
 from app.services.validation_service import validate
+from app.services.notification_service import notify_seat_open
 
 
 class RegistrationRejected(Exception):
@@ -27,6 +28,7 @@ def register(student_id, section_id):
                 raise RegistrationRejected(['Section is full.'])
 
             repo.enrollment.create_enrollment(student_id, section_id)
+            repo.waitlist.clear_registered_course(student_id, section_id)
 
     except RegistrationRejected as error:
         return error.errors
@@ -57,8 +59,12 @@ def drop_enrollment(student_id, enrollment_id):
             if repo.enrollment.mark_dropped(student_id, enrollment_id) != 1:
                 raise RegistrationRejected(['Unable to drop enrollment.'])
 
+            before = repo.enrollment.section_for_registration(enrollment['section_id'])
+
             if repo.enrollment.release_seat(enrollment['section_id']) != 1:
                 raise RegistrationRejected(['Unable to release the section seat.'])
+
+            notify_seat_open(repo, before)
 
     except RegistrationRejected as error:
         return error.errors

@@ -1,7 +1,10 @@
 {% extends 'base.html' %}
 {% block content %}
 <header>Student portal / Semester planner</header>
-<h1>Semester Planner</h1>
+<div class="page-heading">
+    <h1>Semester Planner</h1>
+    <a class="button-link secondary-button" href="{{ url_for('plan.compare') }}">Compare saved drafts</a>
+</div>
 <p>Create or edit a draft before official registration.</p>
 <div class="panel">
     <form method="get">

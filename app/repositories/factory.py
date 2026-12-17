@@ -13,6 +13,10 @@ from app.repositories.review_repository import ReviewRepository
 from app.repositories.section_repository import SectionRepository
 from app.repositories.timetable_repository import TimetableRepository
 from app.repositories.user_repository import UserRepository
+from app.repositories.favorite_repository import FavoriteRepository
+from app.repositories.waitlist_repository import WaitlistRepository
+from app.repositories.notification_repository import NotificationRepository
+from app.repositories.report_repository import ReportRepository
 
 
 class RepositoryFactory:
@@ -30,6 +34,10 @@ class RepositoryFactory:
         self.section = SectionRepository(connection_provider)
         self.timetable = TimetableRepository(connection_provider)
         self.user = UserRepository(connection_provider)
+        self.favorite = FavoriteRepository(connection_provider)
+        self.waitlist = WaitlistRepository(connection_provider)
+        self.notification = NotificationRepository(connection_provider)
+        self.report = ReportRepository(connection_provider)
         self.unit_of_work = UnitOfWork(connection_provider)
 
 

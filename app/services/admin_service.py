@@ -1,5 +1,6 @@
 from datetime import datetime, time
 from app.repositories.factory import repositories
+from app.services.notification_service import notify_seat_open
 
 
 # Make sure numeric values are positive
@@ -72,13 +73,13 @@ def change(kind, form, ident=None):
                 # Prevent moving sections that have academic records
                 if (
                     old
-                    and repo.admin.section_has_history(ident)
+                    and (repo.admin.section_has_history(ident) or repo.waitlist.has_entries(ident))
                     and (values[0], values[1]) != (
                         old['course_id'], old['semester_id']
                     )
                 ):
                     raise ValueError(
-                        'Cannot move a section with academic records.'
+                        'Cannot move a section with academic records or waitlist entries.'
                     )
 
         # Validate the registration period
@@ -97,6 +98,9 @@ def change(kind, form, ident=None):
 
         # Save the validated record
         repo.admin.save(kind, values, ident)
+
+        if kind == 'sections' and ident is not None:
+            notify_seat_open(repo, old)
 
 
 # Delete an academic record

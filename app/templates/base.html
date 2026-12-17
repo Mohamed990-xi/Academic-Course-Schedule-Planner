@@ -43,6 +43,10 @@
                     <a href="{{ url_for('records.prediction') }}">GPA Prediction</a>
                     <a href="{{ url_for('records.index') }}">Grades &amp; Transcript</a>
                     <a href="{{ url_for('reviews.student_index') }}">Review Requests</a>
+                    <a href="{{ url_for('course.favorites') }}">Course Favorites</a>
+                    <a href="{{ url_for('plan.compare') }}">Compare Plans</a>
+                    <a href="{{ url_for('registration.waitlist') }}">Course Waitlist</a>
+                    <a href="{{ url_for('academic.notifications') }}">Notifications</a>
 
                 <!-- Administrator navigation -->
                 {% else %}
@@ -65,6 +69,7 @@
                     <a href="{{ url_for('grades.index') }}">Grade Management</a>
                     <a href="{{ url_for('grades.graduation') }}">Graduation Requirements</a>
                     <a href="{{ url_for('reviews.admin_index') }}">Review Requests</a>
+                    <a href="{{ url_for('admin.enrollment_reports') }}">Enrollment Reports</a>
                 {% endif %}
             </nav>
 

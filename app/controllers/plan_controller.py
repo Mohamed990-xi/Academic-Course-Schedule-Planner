@@ -2,6 +2,8 @@ from app.repositories.factory import repositories
 from flask import Blueprint, abort, flash, redirect, render_template, request, session, url_for
 
 from app.controllers.auth_controller import role_required
+from app.controllers.evolution_input import optional_id
+from app.services.comparison_service import compare_plans
 
 from app.services.plan_service import save_draft
 
@@ -39,4 +41,28 @@ def index():
         'planner/index.html', semesters=semesters, semester_id=semester_id,
         sections=repositories().plan.list_sections(semester_id) if semester_id else [],
         drafts=repositories().plan.list_drafts(student_id), selected=selected, plan_id=plan_id,
+    )
+
+
+
+@plan_bp.get('/compare')
+@role_required('student')
+def compare():
+    student_id = session['user_id']
+    drafts = repositories().plan.list_drafts(student_id)
+    first_id = optional_id(request.args, 'first')
+    second_id = optional_id(request.args, 'second')
+    result = None
+
+    if first_id is not None and second_id is not None:
+        try:
+            result = compare_plans(student_id, first_id, second_id)
+        except LookupError:
+            abort(404)
+        except ValueError as error:
+            flash(str(error), 'error')
+
+    return render_template(
+        'evolution/compare.html', drafts=drafts,
+        first_id=first_id, second_id=second_id, result=result
     )

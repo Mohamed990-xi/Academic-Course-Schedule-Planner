@@ -148,3 +148,36 @@ CREATE TABLE IF NOT EXISTS ReviewRequests (
         CHECK (status IN ('Pending', 'Approved', 'Rejected')),
     admin_comment TEXT
 );
+
+-- FR-21: course shortlist (unique per student)
+CREATE TABLE IF NOT EXISTS CourseFavorites (
+    student_id INTEGER NOT NULL REFERENCES Students ON DELETE CASCADE,
+    course_id INTEGER NOT NULL REFERENCES Courses ON DELETE CASCADE,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (student_id, course_id)
+);
+
+
+-- FR-23: active waitlist, ordered by insertion ID
+CREATE TABLE IF NOT EXISTS SectionWaitlist (
+    waitlist_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    student_id INTEGER NOT NULL REFERENCES Students ON DELETE CASCADE,
+    section_id INTEGER NOT NULL REFERENCES Sections ON DELETE CASCADE,
+    joined_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (student_id, section_id)
+);
+CREATE INDEX IF NOT EXISTS waitlist_section_order
+    ON SectionWaitlist(section_id, waitlist_id);
+
+
+-- FR-24: private notification inbox
+CREATE TABLE IF NOT EXISTS Notifications (
+    notification_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    student_id INTEGER NOT NULL REFERENCES Students ON DELETE CASCADE,
+    category TEXT NOT NULL CHECK (category IN ('Seat available', 'Review decision')),
+    message TEXT NOT NULL,
+    is_read INTEGER NOT NULL DEFAULT 0 CHECK (is_read IN (0, 1)),
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS notification_student_order
+    ON Notifications(student_id, notification_id DESC);
