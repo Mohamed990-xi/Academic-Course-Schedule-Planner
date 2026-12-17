@@ -16,7 +16,7 @@ def run(base_url):
             with opener.open(base_url + '/login', timeout=3) as response:
                 html = response.read().decode('utf-8')
             break
-        except (URLError, TimeoutError):
+        except (URLError, TimeoutError, ConnectionError):
             if attempt == 29:
                 raise
             time.sleep(1)
