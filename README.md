@@ -1,234 +1,217 @@
-# Academic Course & Schedule Planner — Phase 5
-
-Mohamed's baseline Phase 5 extension adds course dropping, graduation
-progress, course recommendations, weekly timetable and PDF export.
-Original Phase 4 features are retained. See [the Phase 5 module guide](MOHAMED_PHASE5_GUIDE.md)
-for setup, design decisions, testing, Docker, and integration instructions.
-
-Salma's Phase 5 extension adds official grade management, repeat-aware
-academic records, graduation requirement management and academic review
-requests. See [the Salma module guide](SALMA_PHASE5_GUIDE.md).
-
-The Saeed module adds credit-weighted semester GPA, cumulative GPA,
-saved-plan grade forecasts, and a semester-grouped transcript with PDF
-export. See [the Saeed module guide](SAEED_PHASE5_GUIDE.md).
-
-The three Phase 5 feature sets are included in this snapshot. Final
-integration checks, NFR evidence and the consolidated report remain pending.
-
----
-
-# Phase 4 — Learning Prototype
-
-This project is a separate reference implementation covering
-FR-01, FR-02, FR-06, FR-14, and FR-15.
-
-It is intended for learning and development rather than direct
-submission as a completed team project. Review the implementation
-and follow the course rules when developing your own work.
-
-## Running the Project
-
-### Windows PowerShell
-
-Run the following commands in a fresh project folder:
-
+Academic Course & Schedule Planner
+CSAI 203 — Introduction to Software Engineering | Fall 2026
+Zewail City of Science, Technology and Innovation
+Project Overview
+The Academic Course & Schedule Planner is a web application that helps students plan their semesters, register for courses, track graduation progress, and review their academic records. Administrators manage academic data, registration periods, official grades, and student review requests.
+This repository contains the integrated Phase 5 baseline, extending the Phase 4 implementation. The application uses Flask, a modular MVC architecture, SQLite, and server-rendered Jinja templates. The optional bonus refactoring is outside this baseline.
+Features and Requirements
+SRS ID	Feature
+FR-01–02	Login, logout and role-based access
+FR-03–04	Course, section, capacity and prerequisite management
+FR-05	Official student grade management
+FR-06	Course catalog, search, filters and sorting
+FR-07	Credit-weighted semester GPA and CGPA
+FR-08	GPA prediction and comparison of two scenarios
+FR-09	Repeated-course handling and academic attempt history
+FR-10	Academic progress and graduation credit tracking
+FR-11	Course recommendations based on passed prerequisites
+FR-12–13	Create, save and edit semester plan drafts
+FR-14–15	Course registration and rule validation
+FR-16	Course dropping and seat release
+FR-17	Add/Drop period management
+FR-18	Weekly timetable and PDF export
+FR-19	Academic transcript and PDF export
+FR-20	Student review requests and administrator decisions
+All 20 functional areas are represented in the integrated implementation. See the limitations below for behavior requiring further review.
+Technology Stack
+Layer	Technologies
+Backend	Python 3.10+, Flask, Flask Blueprints
+Frontend	HTML, CSS, JavaScript, Jinja
+Database	SQLite
+PDF generation	ReportLab
+Automated testing	pytest
+Deployment	Waitress, Docker
+Continuous integration	GitHub Actions
+Getting Started
+Prerequisites
+Python 3.10 or newer
+Git
+A current web browser (Chrome or Edge)
+Docker Desktop with a running Linux-container engine for containerized execution (optional for local execution)
+1. Clone the repository
+```powershell
+git clone https://github.com/Mohamed990-xi/Academic-Course-Schedule-Planner.git
+cd Academic-Course-Schedule-Planner
+```
+2. Local execution on Windows (PowerShell)
+Run the following commands from the repository root:
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
+
+$env:SECRET_KEY = python -c "import secrets; print(secrets.token_hex(32))"
+
 python -m database.seed
 python -m pytest -q
-python run.py
+python -m flask --app run run --port 5000
 ```
-
-Once the application starts, open:
-
-http://127.0.0.1:5000/login
-
-### Demo Accounts
-
-| Account       | Email               | Password   |
-|---------------|---------------------|------------|
-| Student       | student@example.com | Student123 |
-| Administrator | admin@example.com   | Admin123   |
-
-These accounts are provided for demonstration purposes only.
-Do not reuse real account credentials.
-
-Set SECRET_KEY in the environment to keep sessions stable.
-Otherwise, the application generates a new random secret key
-each time the server restarts.
-
-Do not overwrite an existing database. The sample registration
-dates are based on the date of the first database initialization.
-
-## Project Architecture
-
-### Application Setup
-
-The run.py file creates the Flask application.
-
-The app/__init__.py file configures the application, registers
-blueprints, manages session settings, and checks CSRF tokens
-for POST requests.
-
-### Database Management
-
-The db.py file maintains one SQLite connection per application
-context and enables foreign key constraints.
-
-The connection is closed automatically when the application
-context ends.
-
-### Models
-
-The models communicate with the database using parameterized
-SQL queries.
-
-User authentication only accesses predefined database tables.
-Passwords are verified against their stored hashes using
-Werkzeug.
-
-### Controllers
-
-Controllers handle HTTP requests, user roles, sessions,
-and template rendering.
-
-The student's ID is retrieved from the session instead of
-being accepted directly from a submitted form.
-
-### User Interface
-
-Jinja templates display actual records retrieved from the database.
-
-The CSS follows the navy, white, and turquoise color palette
-from the design document. The interface includes a sidebar,
-a split login page, a course catalog, and registration rules.
-
-### GPA Calculation
-
-The gpa_service.py file retrieves the latest completed and
-graded attempt for each course.
-
-It then calculates the student's credit-weighted cumulative GPA.
-
-The grading scale and passing threshold are demonstration
-assumptions and must be confirmed with the institution.
-
-### Registration Validation
-
-The validation_service.py file checks the following conditions
-before allowing a student to register:
-
-- The registration period is open.
-- All required prerequisites have been passed.
-- The selected section has available seats.
-- The course is not already registered in the same semester.
-- There are no overlapping class times.
-- The student's credit limit is not exceeded.
-
-Classes with adjacent meeting times are not considered
-to have a timetable conflict.
-
-### Registration Process
-
-The registration_service.py file starts an immediate SQLite
-write transaction before retrieving validation data.
-
-Updating the available seats and creating the enrollment
-record are handled within the same transaction.
-
-If an error occurs, both operations are rolled back.
-
-SQLite serializes write operations, which prevents two students
-from successfully registering for the same last available seat,
-provided that all database writers follow the same transaction
-protocol.
-
-### Database Schema and Testing
-
-The schema.sql file contains the twelve tables defined in
-the database design.
-
-The seed.py file populates the database with fictional academic
-records for demonstration.
-
-Automated tests use separate temporary databases to avoid
-affecting the main application database.
-
-## Requirements Traceability
-
-| Requirement | Implemented functionality |
-|-------------|---------------------------|
-| FR-01/02 | Login, logout, and role-based access |
-| FR-06 | Course search, credit filtering, sorting, and details |
-| FR-14/15 | Course registration and validation |
-
-## Scope and Limitations
-
-The following features are outside the scope of this
-reference implementation:
-
-- Administrator management.
-- Semester planning.
-- Course dropping.
-- Password reset.
-- Academic transcripts.
-- Full GPA interface.
-
-Administrator management and semester planning are assigned
-to other team members.
-
-Department and academic level are not included because they
-are not defined in the original database schema.
-
-The weekly schedule is displayed using lists and cards
-instead of the complete timetable grid shown in the mockup.
-
-The interface is based on the design document but is not
-a pixel-identical implementation.
-
-The sample registration dates, course information, program
-credits, and grading scale still require confirmation.
-
-## Testing and Verification
-
-Python compilation and SQLite schema creation were checked.
-
-However, Flask was unavailable in the creation environment,
-so the pytest tests could not be executed.
-
-The following tasks still need to be completed:
-
-- Integration testing.
-- Browser testing.
-- Concurrent registration stress testing.
-- Full non-functional requirements verification.
-
-Run the automated tests locally before relying on the
-implementation.
-
-## Review Questions
-
-1. Why are Flask blueprints used in this project?
-
-2. Why are passwords hashed instead of encrypted?
-
-3. Why must user roles be checked on the server side?
-
-4. Why are parameterized SQL queries used?
-
-5. Why does the registration transaction start before
-   checking section capacity?
-
-6. What happens if inserting an enrollment record fails?
-
-7. How does the latest completed grade replace a student's
-   previous attempt when calculating CGPA?
-
-Explain each answer using the relevant function in the
-source code.
-
-Demonstrate both a successful registration and a registration
-that is rejected by the validation service.
+Open http://127.0.0.1:5000/login.
+The seed command initializes a demonstration database. For optional sample historical grades to demonstrate GPA and graduation features, run this command before starting the server:
+```powershell
+python -m database.demo_progress
+```
+On Linux or macOS, use `source .venv/bin/activate` to activate the environment and `export SECRET_KEY="$(python -c 'import secrets; print(secrets.token_hex(32))')"` to set the secret key.
+The default SQLite file is `instance/academic_planner.db`. Set `DATABASE_PATH` to use a separate database. Do not seed or reset a live database.
+3. Demo accounts
+Role	Email	Password
+Student	student@example.com	Student123
+Administrator	admin@example.com	Admin123
+Choose the matching role on the login page. These are fictional demonstration credentials only; do not use them for a real deployment.
+Docker Deployment
+To build and run the application in a Linux container from Windows PowerShell:
+```powershell
+docker build -t academic-planner:phase5 .
+
+$secret = python -c "import secrets; print(secrets.token_hex(32))"
+
+docker run -d --name academic-phase5 -p 127.0.0.1:5005:5000 -e SECRET_KEY="$secret" -e DEMO_DATA=1 academic-planner:phase5
+
+docker ps
+```
+Open http://127.0.0.1:5005/login.
+Run the smoke test against the container:
+```powershell
+python scripts/smoke_http.py http://127.0.0.1:5005
+```
+Stop and remove the demonstration container when finished:
+```powershell
+docker stop academic-phase5
+docker rm academic-phase5
+```
+Waitress serves the Flask application inside the container. The container creates its SQLite database under `/data`. To retain data when recreating containers, mount a persistent volume at `/data` and ensure that the non-root application user can write to it. Use a strong environment-provided secret; disable demo users and data in any real deployment.
+System Architecture
+The application follows MVC with an additional service layer:
+```mermaid
+flowchart LR
+    B[Browser] -->|HTTP request| C[Flask controllers]
+    C -->|Business operation| S[Services]
+    C -->|Direct read| M[Models]
+    S --> M
+    S -->|Transactional queries| D[Database access]
+    M --> D
+    D --> Q[(SQLite)]
+    C --> V[Jinja views]
+    V -->|Rendered HTML| C
+    C -->|HTTP response| B
+```
+Models: read and update data through database query functions.
+Views: render HTML templates and present academic information. CSS and JavaScript support interaction; ReportLab produces PDFs.
+Controllers: handle routes, user sessions, input validation, role checks, service calls and responses.
+Services: implement academic rules, grade calculations, forecasts, registration transactions and document generation.
+Database access: provides a request-scoped SQLite connection, foreign key enforcement and connection cleanup.
+Project Structure
+```text
+Academic-Course-Schedule-Planner/
+├── app/
+│   ├── __init__.py          # Application factory and Blueprint registration
+│   ├── db.py                # SQLite connection and initialization
+│   ├── controllers/         # Authentication, catalog, registration, admin,
+│   │                        # planning, academic, timetable, grade, review, records
+│   ├── models/              # Data queries and record persistence
+│   ├── services/            # Business logic and validation
+│   ├── templates/           # Student and administrator pages
+│   └── static/              # CSS and JavaScript
+├── database/
+│   ├── schema.sql           # Twelve relational tables
+│   ├── seed.py              # Demonstration data
+│   └── demo_progress.py     # Optional academic history
+├── tests/                   # Automated test suite
+├── scripts/
+│   ├── smoke_http.py        # HTTP smoke verification
+│   └── verify_performance.py
+├── docs/                    # Development and verification documentation
+├── .github/workflows/
+│   └── phase5-ci.yml        # Automated tests and Docker verification
+├── .env.example
+├── .dockerignore
+├── .gitignore
+├── Dockerfile
+├── config.py
+├── requirements.txt
+├── run.py                   # Local Flask entry point
+└── serve.py                 # Waitress entry point
+```
+Using the Application
+Student
+Log in and browse the course catalog.
+Create or edit a semester plan draft.
+Register for available sections or drop active enrollments during the Add/Drop period.
+View the weekly timetable and export a PDF.
+Check academic progress and course recommendations.
+Compare predicted GPA scenarios for a saved draft.
+View the transcript, export it to PDF, or submit a review request.
+Draft planning does not reserve seats. Official registration enforces the applicable academic and scheduling constraints.
+Administrator
+Log in using an administrator account.
+Manage courses, sections, prerequisites and registration windows.
+Enter or correct official grades.
+Configure program graduation credit requirements.
+Review student requests and record approval or rejection with a comment.
+Testing and Verification
+Run the complete test suite:
+```powershell
+python -m pytest -q
+```
+Run the performance benchmark from the repository root:
+```powershell
+python -m scripts.verify_performance
+```
+With the local application running on port 5000, open another terminal in the project folder and run:
+```powershell
+python scripts/smoke_http.py http://127.0.0.1:5000
+```
+Verification	Recorded Phase 5 result
+Automated pytest suite on integrated source	62 passed
+Performance benchmark	100/100 representative actions within 3 seconds
+HTTP smoke test against a running Waitress server	Passed
+Concurrent registration for the final available seat	One registration accepted; the other rejected
+Usability	5/5 participants, as reported by the team
+Browser compatibility	Chrome and Edge on Windows, as reported by the team
+The performance script measures in-process HTTP requests using a temporary database. It does not measure browser rendering or network latency. The test suite uses isolated temporary databases.
+Continuous Integration
+The Phase 5 CI workflow runs on pushes and pull requests. It installs dependencies, executes pytest, builds the Docker image, starts a container and runs HTTP smoke checks.
+Earlier feature-branch CI runs succeeded. Consult the repository's Actions tab for the result of the latest main-branch commit; the final main run is not independently verified here.
+Security and Data Integrity
+Password hashing and role-based access checks.
+CSRF-token validation for POST requests.
+Parameterized SQL queries and SQLite foreign key enforcement.
+Session-based ownership checks for private student records.
+Atomic enrollment, dropping and official-grade transactions.
+Validation of registration periods, prerequisites, course duplication, time conflicts, available seats and credit limits.
+Limitations and Assumptions
+The sample grade scale and program requirements must be confirmed against official institutional policy.
+Editing course credit hours can change historical GPA because academic calculations reference the current course data.
+Overlapping sections can be saved in a draft; official registration rejects schedule conflicts.
+The application uses SQLite and sample data. This baseline is not a production deployment.
+Full Repository/Factory refactoring and additional bonus features are separate from the Phase 5 baseline.
+The latest final-main Docker and CI results should be checked before submission.
+Documentation
+Mohamed — Phase 5 module guide
+Salma — Phase 5 module guide
+Saeed — Phase 5 module guide
+Administrator guide
+Mohamed — testing record
+Salma — testing record
+Saeed — testing record
+These module guides preserve development history. The consolidated Phase 5 report provides the integration-level technical and testing reference.
+Team and Phase 5 Contributions
+Team member	Phase 5 scope
+Mohamed Yassin	Core features, registration extensions, integration, Docker and CI; also covered Ahmed's assigned Phase 5 work
+Salma Sobhy	Academic administration, grade management, repeat handling and student review requests
+Saeed Mohamed	GPA, scenario forecasting and transcript features
+Ahmed Mohamed	Official team member; no separate Phase 5 implementation contribution reported
+The official four-member roster is retained. Confirm actual contribution details against team work and repository history before submission.
+Instructor: Dr. Mohamed Sami Rakha  
+Teaching Assistant: Mohamed Nabil
+This documentation describes the integrated baseline for course review. Review and validate the final submitted documentation, code and test results in accordance with the course's academic-integrity requirements.
