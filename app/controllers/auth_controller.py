@@ -6,7 +6,7 @@ from flask import (
 
 from app.models.user import find_user_by_email, verify_password
 from app.models.enrollment import active_sections
-from app.services.gpa_service import cgpa
+from app.services.gpa_service import cgpa, recent_semester_summary
 
 
 auth_bp = Blueprint('auth', __name__)
@@ -75,7 +75,8 @@ def student_dashboard():
     return render_template(
         'dashboard.html',
         sections=active_sections(session['user_id']),
-        gpa=cgpa(session['user_id'])
+        gpa=cgpa(session['user_id']),
+        recent_semester=recent_semester_summary(session['user_id'])
     )
 
 

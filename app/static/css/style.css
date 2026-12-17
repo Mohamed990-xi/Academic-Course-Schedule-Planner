@@ -645,3 +645,132 @@ textarea {
         grid-template-columns: 1fr;
     }
 }
+
+/* GPA forecast and academic transcript. */
+.forecast-filter {
+    max-width: 720px;
+}
+
+.forecast-table {
+    min-width: 530px;
+}
+
+.forecast-table td {
+    vertical-align: middle;
+}
+
+.forecast-table select {
+    max-width: 150px;
+    min-width: 84px;
+}
+
+.forecast-submit {
+    margin-top: 19px;
+}
+
+.metric .forecast-term {
+    font-size: 24px;
+}
+
+.forecast-results {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.forecast-result {
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-top: 4px solid var(--teal);
+    border-radius: 10px;
+    background: #f8fbfc;
+}
+
+.forecast-result h3 {
+    margin-top: 0;
+}
+
+.forecast-result strong {
+    color: #087c8b;
+    font-size: 27px;
+}
+
+.forecast-result progress {
+    width: 100%;
+    height: 13px;
+    margin: 9px 0 17px;
+    accent-color: #087c8b;
+    border: none;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.forecast-result progress::-webkit-progress-bar {
+    background: #dce5ed;
+}
+
+.forecast-result progress::-webkit-progress-value {
+    background: #087c8b;
+}
+
+.forecast-comparison {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    padding: 16px;
+    background: #edf4f8;
+    border-radius: 8px;
+    margin-top: 16px;
+}
+
+.forecast-comparison strong {
+    display: block;
+    margin-top: 4px;
+    font-size: 21px;
+}
+
+.term-heading {
+    margin-bottom: 16px;
+}
+
+.term-gpas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.term-gpas div {
+    min-width: 140px;
+    padding: 11px 15px;
+    background: #edf4f8;
+    border-radius: 8px;
+}
+
+.term-gpas small,
+.term-gpas strong {
+    display: block;
+}
+
+.term-gpas small {
+    color: #65788c;
+}
+
+.term-gpas strong {
+    color: #087c8b;
+    font-size: 24px;
+}
+
+.transcript-table {
+    min-width: 680px;
+}
+
+.transcript-table td {
+    vertical-align: top;
+}
+
+@media (max-width: 850px) {
+    .forecast-results,
+    .forecast-comparison {
+        grid-template-columns: 1fr;
+    }
+}

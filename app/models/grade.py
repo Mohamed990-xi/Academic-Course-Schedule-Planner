@@ -108,3 +108,16 @@ def save_graduation_credits(program_id, credits):
         """,
         (credits, program_id)
     ).rowcount
+
+
+def transcript_identity(student_id):
+    """Public academic identity for the owner's transcript (no credentials)."""
+    return get_db().execute(
+        """
+        SELECT s.student_id, s.name, p.program_name
+        FROM Students s
+        JOIN AcademicPrograms p USING(program_id)
+        WHERE s.student_id = ?
+        """,
+        (student_id,)
+    ).fetchone()

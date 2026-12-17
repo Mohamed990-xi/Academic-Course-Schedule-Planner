@@ -9,8 +9,12 @@ Salma's Phase 5 extension adds official grade management, repeat-aware
 academic records, graduation requirement management and academic review
 requests. See [the Salma module guide](SALMA_PHASE5_GUIDE.md).
 
-This is not yet the integrated Phase 5 submission. Saeed's module,
-final NFR evidence and final report must be completed.
+The Saeed module adds credit-weighted semester GPA, cumulative GPA,
+saved-plan grade forecasts, and a semester-grouped transcript with PDF
+export. See [the Saeed module guide](SAEED_PHASE5_GUIDE.md).
+
+The three Phase 5 feature sets are included in this snapshot. Final
+integration checks, NFR evidence and the consolidated report remain pending.
 
 ---
 
