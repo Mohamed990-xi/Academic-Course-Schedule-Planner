@@ -26,6 +26,14 @@
             <h2>{{ sections|sum(attribute='credit_hours') }}</h2>
         </section>
 
+        <section class="panel">
+            Latest semester GPA
+            <h2>{{ '%.2f'|format(recent_semester.gpa) if recent_semester else 'N/A' }}</h2>
+            {% if recent_semester %}
+            <small class="muted">{{ recent_semester.label }}</small>
+            {% endif %}
+        </section>
+
     </div>
 
     <section class="panel">
@@ -44,6 +52,14 @@
                 <p>View and download your registered schedule.</p>
             </a>
 
+            <a class="action" href="{{ url_for('records.prediction') }}">
+                <strong>GPA prediction</strong>
+                <p>Compare expected-grade scenarios.</p>
+            </a>
+            <a class="action" href="{{ url_for('records.index') }}">
+                <strong>Grades &amp; transcript</strong>
+                <p>Review your academic record by semester.</p>
+            </a>
             <a class="action" href="{{ url_for('reviews.student_index') }}">
                 <strong>Review requests</strong>
                 <p>Submit a request and view its decision.</p>

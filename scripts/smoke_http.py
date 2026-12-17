@@ -62,7 +62,9 @@ def run(base_url):
         '/student/progress',
         '/student/recommendations',
         '/student/timetable',
-        '/student/requests'
+        '/student/requests',
+        '/student/gpa-prediction',
+        '/student/transcript'
     ))
 
     with student.open(base_url + '/student/timetable.pdf', timeout=10) as response:
@@ -70,6 +72,12 @@ def run(base_url):
         assert response.read(5) == b'%PDF-'
 
     print('PASS PDF export')
+
+    with student.open(base_url + '/student/transcript.pdf', timeout=10) as response:
+        assert response.headers.get_content_type() == 'application/pdf'
+        assert response.read(5) == b'%PDF-'
+
+    print('PASS transcript PDF export')
 
     admin = login(
         base_url,

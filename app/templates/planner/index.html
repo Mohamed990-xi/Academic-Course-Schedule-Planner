@@ -46,6 +46,9 @@
         <ul id="selected-sections"></ul>
         <p>Draft only. No seats are reserved.</p>
         <button type="submit" {% if not semester_id %}disabled{% endif %}>{{ "Save changes" if plan_id else "Save draft" }}</button>
+        {% if plan_id %}
+            <a href="{{ url_for('records.prediction', plan_id=plan_id) }}" class="button-link secondary-button">Predict GPA</a>
+        {% endif %}
         <a href="{{ url_for('plan.index', semester_id=semester_id) }}">New draft</a>
         <h2>Saved drafts</h2>
         {% for draft in drafts %}
