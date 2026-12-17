@@ -37,6 +37,10 @@
                         Course Registration
                     </a>
 
+                    <a href="{{ url_for('academic.progress') }}">Academic Progress</a>
+                    <a href="{{ url_for('academic.recommendations') }}">Recommendations</a>
+                    <a href="{{ url_for('timetable.index') }}">Weekly Timetable</a>
+
                 <!-- Administrator navigation -->
                 {% else %}
                     <a href="{{ url_for('admin.manage', kind='courses') }}">

@@ -28,6 +28,24 @@
 
     </div>
 
+    <section class="panel">
+        <h2>Academic planning tools</h2>
+        <div class="cards">
+            <a class="action" href="{{ url_for('academic.progress') }}">
+                <strong>Academic progress</strong>
+                <p>View earned and remaining credits.</p>
+            </a>
+            <a class="action" href="{{ url_for('academic.recommendations') }}">
+                <strong>Recommendations</strong>
+                <p>Find courses you are eligible to take.</p>
+            </a>
+            <a class="action" href="{{ url_for('timetable.index') }}">
+                <strong>Weekly timetable</strong>
+                <p>View and download your registered schedule.</p>
+            </a>
+        </div>
+    </section>
+
     <!-- Registered courses and class times -->
     <section class="panel">
         <h2>Registered courses</h2>

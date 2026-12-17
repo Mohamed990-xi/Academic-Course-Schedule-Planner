@@ -8,7 +8,10 @@ BASE_DIR = Path(__file__).resolve().parent
 
 class Config:
     # Database location
-    DATABASE = BASE_DIR / 'instance' / 'academic_planner.db'
+    DATABASE = Path(os.getenv(
+        'DATABASE_PATH',
+        str(BASE_DIR / 'instance' / 'academic_planner.db')
+    ))
 
     # Application secret key
     SECRET_KEY = os.getenv('SECRET_KEY')

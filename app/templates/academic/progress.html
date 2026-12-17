@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<header>Academic portal / Academic Progress</header>
+<div class="page-heading">
+    <div>
+        <h1>Academic Progress</h1>
+        <p class="muted">{{ progress.program }}</p>
+    </div>
+    <a class="button-link secondary-button"
+       href="{{ url_for('academic.recommendations') }}">Find recommended courses</a>
+</div>
+
+<div class="cards overview-cards">
+    <section class="panel metric">
+        <span class="muted">Earned credits</span>
+        <h2>{{ progress.earned }}</h2>
+    </section>
+    <section class="panel metric">
+        <span class="muted">Graduation requirement</span>
+        <h2>{{ progress.required }}</h2>
+    </section>
+    <section class="panel metric">
+        <span class="muted">Remaining credits</span>
+        <h2>{{ progress.remaining }}</h2>
+    </section>
+    <section class="panel metric">
+        <span class="muted">Passed courses</span>
+        <h2>{{ progress.courses|length }}</h2>
+    </section>
+</div>
+
+<section class="panel progress-panel">
+    <div class="section-heading">
+        <h2>Graduation progress</h2>
+        <strong class="progress-number">{{ progress.percentage }}%</strong>
+    </div>
+    <progress class="credit-progress"
+              value="{{ progress.percentage }}" max="100"
+              aria-label="Graduation progress">{{ progress.percentage }}%</progress>
+    <p class="muted">{{ progress.earned }} of {{ progress.required }} required credits earned.</p>
+</section>
+
+<section class="panel">
+    <h2>Passed courses</h2>
+    {% if progress.courses %}
+    <table>
+        <thead><tr><th>Course code</th><th>Course title</th><th>Credits</th><th>Status</th></tr></thead>
+        <tbody>
+            {% for course in progress.courses %}
+            <tr>
+                <td><strong>{{ course.course_code }}</strong></td>
+                <td>{{ course.course_name }}</td>
+                <td>{{ course.credit_hours }}</td>
+                <td><span class="status-chip">Passed</span></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <h3>No passed courses yet</h3>
+        <p>Your earned credits appear here when official passing grades are recorded.</p>
+    </div>
+    {% endif %}
+    <p class="muted">Repeated courses contribute their credits only once.</p>
+</section>
+{% endblock %}

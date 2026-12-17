@@ -2,7 +2,7 @@ from flask import Blueprint, session, render_template, redirect, url_for, flash
 from app.controllers.auth_controller import role_required
 from app.models.section import sections
 from app.models.enrollment import active_sections
-from app.services.registration_service import register
+from app.services.registration_service import register, drop_enrollment
 
 
 registration_bp = Blueprint('registration', __name__)
@@ -33,5 +33,19 @@ def submit(section_id):
     # Confirm successful registration
     if not errors:
         flash('Registration successful.', 'success')
+
+    return redirect(url_for('registration.index'))
+
+
+@registration_bp.post('/registration/drop/<int:enrollment_id>')
+@role_required('student')
+def drop(enrollment_id):
+    errors = drop_enrollment(session['user_id'], enrollment_id)
+
+    for error in errors:
+        flash(error, 'error')
+
+    if not errors:
+        flash('Course dropped successfully.', 'success')
 
     return redirect(url_for('registration.index'))
