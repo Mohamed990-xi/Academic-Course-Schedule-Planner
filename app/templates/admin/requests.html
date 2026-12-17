@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<header>Administration / Review Requests</header>
+<div class="page-heading">
+    <div>
+        <h1>Student Review Requests</h1>
+        <p class="muted">Review student submissions and record an official decision.</p>
+    </div>
+</div>
+
+<div class="cards overview-cards">
+    {% for status, total in counts.items() %}
+    <section class="panel metric">
+        <span class="muted">{{ status }}</span>
+        <h2>{{ total }}</h2>
+    </section>
+    {% endfor %}
+</div>
+
+<section class="panel">
+    <nav class="request-tabs" aria-label="Filter review requests">
+        {% for status in ['Pending', 'Approved', 'Rejected', 'All'] %}
+        <a href="{{ url_for('reviews.admin_index', status=status) }}"
+           class="{% if selected_status == status %}active{% endif %}"
+           {% if selected_status == status %}aria-current="page"{% endif %}>
+            {{ status }}
+        </a>
+        {% endfor %}
+    </nav>
+    <h2>{{ selected_status }} requests</h2>
+    {% for item in requests %}
+    <article class="request-card">
+        <div class="section-heading">
+            <div>
+                <strong>{{ item.request_type }}</strong>
+                <small class="record-meta">
+                    #{{ item.request_id }} · {{ item.student_name }} · {{ item.email }}
+                </small>
+            </div>
+            <span class="request-status status-{{ item.status|lower }}">{{ item.status }}</span>
+        </div>
+        <p class="request-message">{{ item.reason }}</p>
+        {% if item.status == 'Pending' %}
+        <form method="post" class="review-decision"
+              action="{{ url_for('reviews.decision', request_id=item.request_id) }}">
+            <input type="hidden" name="csrf" value="{{ session.csrf }}">
+            <label>
+                Decision comment
+                <textarea name="comment" rows="3" maxlength="1000" required
+                          placeholder="Explain the decision..."></textarea>
+            </label>
+            <div class="decision-buttons">
+                <button type="submit" name="decision" value="Approved">Approve</button>
+                <button type="submit" name="decision" value="Rejected" class="danger">Reject</button>
+            </div>
+        </form>
+        {% else %}
+        <div class="review-comment">
+            <strong>Reviewed by {{ item.reviewer_name or 'Administrator' }}</strong>
+            <p>{{ item.admin_comment or 'No comment recorded.' }}</p>
+        </div>
+        {% endif %}
+    </article>
+    {% else %}
+    <div class="empty-state">
+        <h3>No matching requests</h3>
+        <p>New submissions appear in the Pending tab.</p>
+    </div>
+    {% endfor %}
+</section>
+{% endblock %}

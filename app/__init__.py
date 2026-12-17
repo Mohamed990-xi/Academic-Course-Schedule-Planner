@@ -35,6 +35,8 @@ def create_app(test_config=None):
     from app.controllers.plan_controller import plan_bp
     from app.controllers.academic_controller import academic_bp
     from app.controllers.timetable_controller import timetable_bp
+    from app.controllers.grade_controller import grades_bp
+    from app.controllers.review_controller import reviews_bp
 
     # Register all application modules
     for bp in (
@@ -44,7 +46,9 @@ def create_app(test_config=None):
         admin_bp,
         plan_bp,
         academic_bp,
-        timetable_bp
+        timetable_bp,
+        grades_bp,
+        reviews_bp
     ):
         app.register_blueprint(bp)
 

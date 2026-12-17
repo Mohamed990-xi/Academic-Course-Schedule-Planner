@@ -32,7 +32,7 @@
             <p>No pending requests.</p>
         {% endfor %}
 
-        <small>Request decisions are deferred.</small>
+        <a href="{{ url_for('reviews.admin_index') }}">Review pending requests</a>
     </section>
 
     <!-- Administration shortcuts -->
@@ -53,6 +53,10 @@
             <a class="action" href="{{ url_for('admin.prerequisites') }}">
                 Manage prerequisites →
             </a>
+
+            <a class="action" href="{{ url_for('grades.index') }}">Manage official grades →</a>
+            <a class="action" href="{{ url_for('grades.graduation') }}">Graduation requirements →</a>
+            <a class="action" href="{{ url_for('reviews.admin_index') }}">Review student requests →</a>
         </div>
     </section>
 

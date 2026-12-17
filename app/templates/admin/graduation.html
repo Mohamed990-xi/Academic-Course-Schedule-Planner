@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<header>Administration / Graduation Requirements</header>
+<div class="page-heading">
+    <div>
+        <h1>Graduation Requirements</h1>
+        <p class="muted">Set the required credit hours for each academic program.</p>
+    </div>
+</div>
+
+<section class="panel">
+    {% if programs %}
+    <table>
+        <thead>
+            <tr>
+                <th>Academic program</th>
+                <th>Current requirement</th>
+                <th>New required credits</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for program in programs %}
+            <tr>
+                <td><strong>{{ program.program_name }}</strong></td>
+                <td>{{ program.required_graduation_credits }} credits</td>
+                <td>
+                    <form class="grade-entry" method="post"
+                          action="{{ url_for('grades.save_graduation', program_id=program.program_id) }}">
+                        <input type="hidden" name="csrf" value="{{ session.csrf }}">
+                        <input type="number" name="credits" min="1" step="1"
+                               value="{{ program.required_graduation_credits }}"
+                               aria-label="Graduation credits for {{ program.program_name }}" required>
+                        <button type="submit">Save</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <h2>No academic programs found</h2>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

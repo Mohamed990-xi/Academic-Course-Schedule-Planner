@@ -47,6 +47,23 @@ def validate(student_id, section):
     if any(r['course_id'] == section['course_id'] for r in active):
         errors.append('Course already registered.')
 
+    completed_this_semester = db.execute(
+        """
+        SELECT 1
+        FROM Enrollments e
+        JOIN Sections s USING(section_id)
+        WHERE e.student_id = ?
+          AND s.course_id = ?
+          AND s.semester_id = ?
+          AND e.status = 'Completed'
+        LIMIT 1
+        """,
+        (student_id, section['course_id'], section['semester_id'])
+    ).fetchone()
+
+    if completed_this_semester:
+        errors.append('Course already completed in this semester.')
+
     # Check for overlapping class times
     if any(
         r['day'] == section['day']

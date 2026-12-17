@@ -488,3 +488,160 @@ aside nav {
         grid-template-columns: 1fr;
     }
 }
+
+/* Phase 5 administration and academic request pages. */
+.records-scroll {
+    overflow-x: auto;
+}
+
+.grade-table {
+    min-width: 910px;
+}
+
+.grade-table td {
+    vertical-align: top;
+}
+
+.record-meta {
+    display: block;
+    margin-top: 4px;
+    color: #65788c;
+    overflow-wrap: anywhere;
+}
+
+.grade-entry {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.grade-entry select,
+.grade-entry input:not([type=hidden]) {
+    min-width: 74px;
+    margin: 0;
+    max-width: 140px;
+}
+
+.grade-entry button {
+    white-space: nowrap;
+    padding: 10px 13px;
+}
+
+.request-status {
+    display: inline-block;
+    border-radius: 16px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    background: #e8edf4;
+    color: #42596f;
+}
+
+.status-active,
+.status-approved,
+.status-completed {
+    color: #116349;
+    background: #e3f5ed;
+}
+
+.status-pending {
+    color: #795510;
+    background: #fff1ce;
+}
+
+.status-rejected,
+.status-dropped {
+    color: #9b2424;
+    background: #fde8e7;
+}
+
+.review-layout {
+    display: grid;
+    grid-template-columns: minmax(265px, 1fr) minmax(0, 1.6fr);
+    gap: 18px;
+    align-items: start;
+}
+
+.review-layout .panel {
+    min-width: 0;
+}
+
+textarea {
+    display: block;
+    width: 100%;
+    min-height: 88px;
+    resize: vertical;
+    margin-top: 5px;
+    padding: 11px;
+    border: 1px solid #bccbd9;
+    border-radius: 7px;
+    font: inherit;
+    color: var(--navy);
+}
+
+.request-card {
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    margin-top: 12px;
+    overflow-wrap: anywhere;
+}
+
+.request-message,
+.review-comment p {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.review-comment {
+    background: #edf4f8;
+    padding: 12px;
+    border-radius: 7px;
+    border-left: 3px solid var(--teal);
+}
+
+.review-comment p {
+    margin-bottom: 0;
+}
+
+.request-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+}
+
+.request-tabs a {
+    text-decoration: none;
+    padding: 8px 14px;
+    border-radius: 7px;
+    font-weight: 600;
+}
+
+.request-tabs a.active {
+    background: var(--navy);
+    color: white;
+}
+
+.review-decision {
+    max-width: 720px;
+}
+
+.decision-buttons {
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.decision-buttons .danger {
+    padding: 11px 19px;
+}
+
+@media (max-width: 900px) {
+    .review-layout {
+        grid-template-columns: 1fr;
+    }
+}
