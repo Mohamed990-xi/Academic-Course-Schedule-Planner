@@ -1,0 +1,46 @@
+Bonus Part 2 — paths changed or added relative to the supplied architecture archive
+Copy only these files into your requirements-evolution branch, preserving paths.
+No tracked file needs to be deleted.
+
+BONUS_EVOLUTION_GUIDE.md
+README.md
+app/controllers/academic_controller.py
+app/controllers/admin_controller.py
+app/controllers/course_controller.py
+app/controllers/evolution_input.py
+app/controllers/plan_controller.py
+app/controllers/registration_controller.py
+app/repositories/factory.py
+app/repositories/favorite_repository.py
+app/repositories/notification_repository.py
+app/repositories/plan_repository.py
+app/repositories/report_repository.py
+app/repositories/review_repository.py
+app/repositories/waitlist_repository.py
+app/services/admin_service.py
+app/services/comparison_service.py
+app/services/favorite_service.py
+app/services/grade_service.py
+app/services/notification_service.py
+app/services/registration_service.py
+app/services/report_service.py
+app/services/review_service.py
+app/services/waitlist_service.py
+app/static/css/style.css
+app/templates/admin/dashboard.html
+app/templates/base.html
+app/templates/courses.html
+app/templates/dashboard.html
+app/templates/evolution/compare.html
+app/templates/evolution/enrollment_report.html
+app/templates/evolution/favorites.html
+app/templates/evolution/notifications.html
+app/templates/evolution/waitlist.html
+app/templates/planner/index.html
+app/templates/registration.html
+database/demo_evolution.py
+database/schema.sql
+docs/Bonus_Evolution_Testing.md
+scripts/smoke_http.py
+tests/test_bonus_evolution.py
+BONUS_EVOLUTION_CHANGED_FILES.txt

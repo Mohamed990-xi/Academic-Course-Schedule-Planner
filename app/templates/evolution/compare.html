@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block content %}
+<header>Academic portal / Semester planner / Compare</header>
+<div class="page-heading">
+    <div>
+        <h1>Compare Semester Plans</h1>
+        <p class="muted">Compare courses, credit hours and timetable conflicts in two saved drafts.</p>
+    </div>
+    <a class="button-link secondary-button" href="{{ url_for('plan.index') }}">Semester planner</a>
+</div>
+
+<section class="panel">
+    {% if drafts|length < 2 %}
+    <div class="evo-empty">
+        <h2>Save two semester drafts to compare</h2>
+        <p class="muted">Use the semester planner to create another draft.</p>
+        <a class="button-link" href="{{ url_for('plan.index') }}">Create a draft</a>
+    </div>
+    {% else %}
+    <form method="get" class="filters">
+        <label>Plan A
+            <select name="first" required>
+                <option value="">Select a draft</option>
+                {% for draft in drafts %}
+                <option value="{{ draft.plan_id }}" {% if draft.plan_id == first_id %}selected{% endif %}>
+                    Draft #{{ draft.plan_id }} · {{ draft.semester_name }} {{ draft.year }}
+                </option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Plan B
+            <select name="second" required>
+                <option value="">Select a draft</option>
+                {% for draft in drafts %}
+                <option value="{{ draft.plan_id }}" {% if draft.plan_id == second_id %}selected{% endif %}>
+                    Draft #{{ draft.plan_id }} · {{ draft.semester_name }} {{ draft.year }}
+                </option>
+                {% endfor %}
+            </select>
+        </label>
+        <button>Compare plans</button>
+    </form>
+    {% endif %}
+</section>
+
+{% if result %}
+<div class="evo-two">
+    {% for label, plan in [('Plan A', result.first), ('Plan B', result.second)] %}
+    <section class="panel evo-plan">
+        <div class="evo-card-head">
+            <span class="evo-code">{{ label }} · Draft #{{ plan.plan.plan_id }}</span>
+            <span class="evo-pill">{{ plan.semester.semester_name }} {{ plan.semester.year }}</span>
+        </div>
+        <div class="evo-metrics">
+            <div><strong>{{ plan.credits }}</strong><span>Credits</span></div>
+            <div><strong>{{ plan.course_count }}</strong><span>Courses</span></div>
+            <div><strong>{{ plan.conflicts|length }}</strong><span>Conflicts</span></div>
+        </div>
+        <div class="evo-stack">
+            {% for item in plan.sections %}
+            <article class="evo-row">
+                <div><strong>{{ item.course_code }}</strong><div>{{ item.course_name }}</div>
+                    <small class="muted">Section {{ item.section_number }} · {{ item.day }} {{ item.start_time }}–{{ item.end_time }}</small>
+                </div>
+                <span class="evo-pill">{{ item.credit_hours }} cr</span>
+            </article>
+            {% else %}<p class="muted">No sections selected.</p>{% endfor %}
+        </div>
+        {% if plan.conflicts %}
+        <p class="notice error">{{ plan.conflicts|length }} overlapping pair(s):
+        {% for a,b in plan.conflicts %}{{ a }} / {{ b }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
+        {% else %}<p class="notice">No overlapping section pairs.</p>{% endif %}
+    </section>
+    {% endfor %}
+</div>
+<section class="panel">
+    <h2>Course differences</h2>
+    <div class="evo-grid evo-differences">
+        <div><strong>Common to both</strong><p>{{ result.common|join(', ') or 'None' }}</p></div>
+        <div><strong>Only in Plan A</strong><p>{{ result.only_first|join(', ') or 'None' }}</p></div>
+        <div><strong>Only in Plan B</strong><p>{{ result.only_second|join(', ') or 'None' }}</p></div>
+    </div>
+    <p>Plan B has {{ result.credit_difference|abs }} {% if result.credit_difference > 0 %}more{% elif result.credit_difference < 0 %}fewer{% else %}additional{% endif %} credits than Plan A.</p>
+    <p class="muted">This comparison is read-only. No draft is modified and no seat is reserved.</p>
+</section>
+{% endif %}
+{% endblock %}

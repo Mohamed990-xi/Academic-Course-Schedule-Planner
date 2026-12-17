@@ -4,7 +4,10 @@
 
 <header>Academic portal / Courses</header>
 
-<h1>Course Catalog</h1>
+<div class="page-heading">
+    <h1>Course Catalog</h1>
+    <a class="button-link secondary-button" href="{{ url_for('course.favorites') }}">My favorites</a>
+</div>
 
 <!-- Search and filter courses -->
 <section class="panel">
@@ -56,6 +59,7 @@
                     <th>Title</th>
                     <th>Credits</th>
                     <th>Prerequisites</th>
+                    <th>Favorite</th>
                 </tr>
             </thead>
 
@@ -80,11 +84,24 @@
                         <td>
                             {{ prereqs[c.course_id]|map(attribute='course_code')|join(', ') or 'None' }}
                         </td>
+                        <td>
+                            {% if c.course_id in favorite_ids %}
+                            <form method="post" action="{{ url_for('course.favorite_remove', course_id=c.course_id) }}">
+                                <input type="hidden" name="csrf" value="{{ session.csrf }}">
+                                <button class="secondary-button evo-small" type="submit">Saved · Remove</button>
+                            </form>
+                            {% else %}
+                            <form method="post" action="{{ url_for('course.favorite_add', course_id=c.course_id) }}">
+                                <input type="hidden" name="csrf" value="{{ session.csrf }}">
+                                <button class="secondary-button evo-small" type="submit">Save course</button>
+                            </form>
+                            {% endif %}
+                        </td>
                     </tr>
 
                 {% else %}
                     <tr>
-                        <td colspan="4">No matching courses.</td>
+                        <td colspan="5">No matching courses.</td>
                     </tr>
                 {% endfor %}
             </tbody>

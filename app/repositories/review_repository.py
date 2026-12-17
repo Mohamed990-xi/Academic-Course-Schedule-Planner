@@ -63,3 +63,9 @@ class ReviewRepository(BaseRepository):
             """,
             (admin_id, status, comment, request_id)
         ).rowcount
+
+    def request_owner(self, request_id):
+        return self.connection.execute(
+            'SELECT student_id, request_type FROM ReviewRequests WHERE request_id=?',
+            (request_id,)
+        ).fetchone()

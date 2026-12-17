@@ -64,7 +64,11 @@ def run(base_url):
         '/student/timetable',
         '/student/requests',
         '/student/gpa-prediction',
-        '/student/transcript'
+        '/student/transcript',
+        '/student/favorites',
+        '/student/planner/compare',
+        '/student/waitlist',
+        '/student/notifications'
     ))
 
     with student.open(base_url + '/student/timetable.pdf', timeout=10) as response:
@@ -90,9 +94,15 @@ def run(base_url):
     check_pages(admin, base_url, (
         '/admin/grades',
         '/admin/graduation',
-        '/admin/requests'
+        '/admin/requests',
+        '/admin/enrollment-report'
     ))
 
+    with admin.open(base_url + '/admin/enrollment-report.csv', timeout=10) as response:
+        assert response.headers.get_content_type() == 'text/csv'
+        assert response.read().decode('utf-8-sig').startswith('course_code,course_name,')
+
+    print('PASS enrollment report CSV export')
     print('HTTP smoke test passed.')
 
 

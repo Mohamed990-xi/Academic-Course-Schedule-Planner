@@ -774,3 +774,137 @@ textarea {
         grid-template-columns: 1fr;
     }
 }
+
+/* Bonus requirements evolution — reuse the portal's navy and teal palette. */
+.evo-grid, .evo-two {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+}
+.evo-two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.evo-course {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 18px;
+    background: #fff;
+}
+.evo-card-head, .evo-actions, .evo-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+.evo-actions {
+    justify-content: flex-start;
+    margin-top: 12px;
+}
+.evo-actions form, .evo-notice form {
+    margin: 0;
+}
+.evo-code {
+    font-weight: 750;
+    color: #087c8b;
+}
+.evo-pill {
+    background: #edf4f8;
+    color: #254560;
+    padding: 4px 9px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+}
+.evo-available {
+    background: #e0f6ed;
+    color: #157450;
+}
+.evo-course h2 {
+    margin-bottom: 6px;
+}
+.evo-empty {
+    text-align: center;
+    padding: 35px 16px;
+}
+.evo-metrics {
+    display: flex;
+    gap: 12px;
+    padding: 15px 0;
+    margin: 10px 0 14px;
+    background: #f4f8fa;
+    border-radius: 9px;
+}
+.evo-metrics > div {
+    flex: 1;
+    text-align: center;
+}
+.evo-metrics strong, .evo-metric strong {
+    display: block;
+    font-size: 26px;
+    line-height: 1.2;
+    color: var(--navy);
+}
+.evo-metrics span, .evo-metric span {
+    display: block;
+    color: #65788c;
+    font-size: 12px;
+}
+.evo-stack {
+    display: grid;
+    gap: 10px;
+}
+.evo-row {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px;
+}
+.evo-differences > div {
+    padding: 13px;
+    background: #f4f8fa;
+    border-radius: 9px;
+}
+.evo-notice {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding: 16px;
+    margin: 10px 0;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+}
+.evo-unread {
+    border-left: 4px solid var(--teal);
+    background: #f5fbfc;
+}
+.evo-notice p {
+    margin: 6px 0;
+}
+.evo-metric strong {
+    margin-top: 7px;
+}
+.evo-scroll {
+    overflow-x: auto;
+}
+.evo-report-table {
+    min-width: 760px;
+}
+.evo-progress {
+    display: block;
+    width: 100%;
+    min-width: 85px;
+    height: 9px;
+    accent-color: var(--teal);
+}
+.evo-small {
+    padding: 7px 12px;
+    white-space: nowrap;
+    font-size: 13px;
+}
+@media (max-width: 900px) {
+    .evo-two {
+        grid-template-columns: 1fr;
+    }
+}

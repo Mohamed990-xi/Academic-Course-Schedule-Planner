@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block content %}
+<header>Administration / Reports / Enrollment</header>
+<div class="page-heading">
+    <div>
+        <h1>Enrollment Reports</h1>
+        <p class="muted">Section capacity, current enrollment, historical attempts and waitlist demand.</p>
+    </div>
+    <a class="button-link" href="{{ url_for('admin.enrollment_report_download', semester_id=semester_id or '', course_id=course_id or '') }}">Download CSV</a>
+</div>
+
+<section class="panel">
+    <form class="filters" method="get">
+        <label>Semester
+            <select name="semester_id">
+                <option value="">All semesters</option>
+                {% for semester in semesters %}
+                <option value="{{ semester.semester_id }}" {% if semester.semester_id == semester_id %}selected{% endif %}>
+                    {{ semester.semester_name }} {{ semester.year }}
+                </option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Course
+            <select name="course_id">
+                <option value="">All courses</option>
+                {% for course in courses %}
+                <option value="{{ course.course_id }}" {% if course.course_id == course_id %}selected{% endif %}>
+                    {{ course.course_code }} — {{ course.course_name }}
+                </option>
+                {% endfor %}
+            </select>
+        </label>
+        <button>Apply filters</button>
+    </form>
+</section>
+
+<div class="cards">
+    {% for label, value in [('Sections', summary.sections), ('Total seats', summary.capacity), ('Occupied seats', summary.occupied), ('Available seats', summary.available), ('Utilization', (summary.utilization|string) + '%'), ('Waitlist entries', summary.waiting)] %}
+    <section class="panel evo-metric">
+        <span>{{ label }}</span>
+        <strong>{{ value }}</strong>
+    </section>
+    {% endfor %}
+</div>
+
+<section class="panel">
+    <div class="section-heading">
+        <h2>Section breakdown</h2>
+        <span class="muted">{{ rows|length }} sections</span>
+    </div>
+    <div class="evo-scroll">
+    <table class="evo-report-table">
+        <thead><tr><th>Course / Section</th><th>Semester</th><th>Utilization</th><th>Available</th><th>Active</th><th>Completed</th><th>Dropped</th><th>Waiting</th></tr></thead>
+        <tbody>
+        {% for row in rows %}
+        <tr>
+            <td><strong>{{ row.course_code }} / {{ row.section_number }}</strong><br><small class="muted">{{ row.course_name }}</small></td>
+            <td>{{ row.semester_name }} {{ row.year }}</td>
+            <td>
+                <span>{{ row.enrolled_count }}/{{ row.capacity }}</span>
+                <progress class="evo-progress" value="{{ row.enrolled_count }}" max="{{ row.capacity }}" aria-label="Seat utilization"></progress>
+            </td>
+            <td>{{ row.available }}</td><td>{{ row.active }}</td><td>{{ row.completed }}</td><td>{{ row.dropped }}</td><td>{{ row.waiting }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8">No sections match the selected filters.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    <p class="muted">Current occupancy is the stored section seat count; completed and dropped attempts are historical. The report contains no student identities.</p>
+</section>
+{% endblock %}

@@ -60,6 +60,22 @@
                 <strong>Grades &amp; transcript</strong>
                 <p>Review your academic record by semester.</p>
             </a>
+            <a class="action" href="{{ url_for('course.favorites') }}">
+                <strong>Course favorites</strong>
+                <p>Revisit your saved courses.</p>
+            </a>
+            <a class="action" href="{{ url_for('plan.compare') }}">
+                <strong>Compare plans</strong>
+                <p>Compare credits and conflicts in your drafts.</p>
+            </a>
+            <a class="action" href="{{ url_for('registration.waitlist') }}">
+                <strong>Course waitlist</strong>
+                <p>Track your position and seat availability.</p>
+            </a>
+            <a class="action" href="{{ url_for('academic.notifications') }}">
+                <strong>Notifications</strong>
+                <p>Review available-seat alerts and decisions.</p>
+            </a>
             <a class="action" href="{{ url_for('reviews.student_index') }}">
                 <strong>Review requests</strong>
                 <p>Submit a request and view its decision.</p>

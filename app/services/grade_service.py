@@ -1,6 +1,7 @@
 from app.repositories.factory import repositories
 
 from app.services.gpa_service import POINTS
+from app.services.notification_service import notify_seat_open
 
 
 def record_grade(enrollment_id, grade):
@@ -25,7 +26,9 @@ def record_grade(enrollment_id, grade):
         if enrollment['status'] == 'Dropped':
             raise ValueError('A dropped enrollment cannot receive an official grade.')
 
+        before = None
         if enrollment['status'] == 'Active':
+            before = repo.enrollment.section_for_registration(enrollment['section_id'])
             released = repo.enrollment.release_seat(enrollment['section_id'])
 
             if released != 1:
@@ -33,6 +36,8 @@ def record_grade(enrollment_id, grade):
 
         if repo.grade.mark_completed(enrollment_id, grade) != 1:
             raise ValueError('Unable to update the official grade.')
+
+        notify_seat_open(repo, before)
 
 
 def grade_management_rows(student_id=None, semester_id=None):

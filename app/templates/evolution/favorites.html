@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block content %}
+<header>Academic portal / Course favorites</header>
+<div class="page-heading">
+    <div>
+        <h1>Course Favorites</h1>
+        <p class="muted">{{ courses|length }} saved courses in your shortlist</p>
+    </div>
+    <a class="button-link" href="{{ url_for('course.catalog') }}">Browse catalog</a>
+</div>
+
+<section class="panel">
+    {% if courses %}
+    <div class="evo-grid">
+        {% for course in courses %}
+        <article class="evo-course">
+            <div class="evo-card-head">
+                <span class="evo-code">{{ course.course_code }}</span>
+                <span class="evo-pill">{{ course.credit_hours }} credits</span>
+            </div>
+            <h2>{{ course.course_name }}</h2>
+            <p class="muted">Saved {{ course.created_at[:10] }}</p>
+            <div class="evo-actions">
+                <a class="button-link secondary-button" href="{{ url_for('course.catalog', selected=course.course_id) }}">View course</a>
+                <form method="post" action="{{ url_for('course.favorite_remove', course_id=course.course_id) }}">
+                    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+                    <button class="secondary-button" type="submit">Remove</button>
+                </form>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="evo-empty">
+        <h2>No saved courses yet</h2>
+        <p class="muted">Open the course catalog and save the courses you want to revisit.</p>
+        <a class="button-link" href="{{ url_for('course.catalog') }}">Browse courses</a>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

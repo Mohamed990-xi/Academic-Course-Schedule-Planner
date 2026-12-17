@@ -1,10 +1,12 @@
 from app.repositories.errors import StorageConflict
 from flask import (
-    Blueprint, render_template, request,
+    Blueprint, render_template, request, Response,
     redirect, url_for, flash, abort
 )
 
 from app.controllers.auth_controller import role_required
+from app.controllers.evolution_input import optional_id
+from app.services.report_service import enrollment_report, enrollment_csv
 from app.repositories.factory import repositories
 from app.repositories.admin_repository import SPECS
 from app.services.admin_service import change, delete, prerequisite
@@ -96,3 +98,34 @@ def prerequisites():
         records=records,
         courses=repositories().admin.rows('courses')
     )
+
+
+@admin_bp.get('/enrollment-report')
+@role_required('admin')
+def enrollment_reports():
+    semester_id = optional_id(request.args, 'semester_id')
+    course_id = optional_id(request.args, 'course_id')
+    rows, summary = enrollment_report(semester_id, course_id)
+
+    return render_template(
+        'evolution/enrollment_report.html', rows=rows, summary=summary,
+        semesters=repositories().timetable.available_semesters(),
+        courses=repositories().course.search_courses(),
+        semester_id=semester_id, course_id=course_id
+    )
+
+
+@admin_bp.get('/enrollment-report.csv')
+@role_required('admin')
+def enrollment_report_download():
+    semester_id = optional_id(request.args, 'semester_id')
+    course_id = optional_id(request.args, 'course_id')
+    rows, _ = enrollment_report(semester_id, course_id)
+    response = Response(
+        '\ufeff' + enrollment_csv(rows),
+        mimetype='text/csv'
+    )
+    response.headers['Content-Disposition'] = 'attachment; filename="enrollment_report.csv"'
+    response.headers['Cache-Control'] = 'private, no-store'
+
+    return response
