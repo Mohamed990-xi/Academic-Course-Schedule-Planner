@@ -1,4 +1,4 @@
-from app.db import get_db
+from app.models.grade import official_attempts
 
 
 # Sample grading scale; confirm the official university scale before deployment
@@ -20,23 +20,7 @@ POINTS = {
 
 # Retrieve the latest recognized grade for each completed course
 def latest_grades(student_id):
-    rows = get_db().execute(
-        "SELECT s.course_id, c.credit_hours, e.grade "
-        "FROM Enrollments e "
-        "JOIN Sections s USING(section_id) "
-        "JOIN Courses c USING(course_id) "
-        "JOIN Semesters m USING(semester_id) "
-        "WHERE e.student_id=? "
-        "AND e.status='Completed' "
-        "AND e.grade IS NOT NULL "
-        "ORDER BY m.year, "
-        "CASE m.semester_name "
-        "WHEN 'Spring' THEN 1 "
-        "WHEN 'Summer' THEN 2 "
-        "WHEN 'Fall' THEN 3 "
-        "ELSE 0 END, e.enrollment_id",
-        (student_id,)
-    )
+    rows = official_attempts(student_id)
 
     return {
         r['course_id']: r

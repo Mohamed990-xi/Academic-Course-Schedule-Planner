@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<header>Academic portal / Review Requests</header>
+<div class="page-heading">
+    <div>
+        <h1>Academic Review Requests</h1>
+        <p class="muted">Submit a request and follow the administrator's response.</p>
+    </div>
+</div>
+
+<div class="review-layout">
+    <section class="panel request-form-panel">
+        <h2>New request</h2>
+        <form method="post" action="{{ url_for('reviews.student_index') }}">
+            <input type="hidden" name="csrf" value="{{ session.csrf }}">
+            <label>
+                Request type
+                <select name="request_type" required>
+                    <option value="">Select a type</option>
+                    {% for type in request_types %}
+                    <option value="{{ type }}">{{ type }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>
+                Reason
+                <textarea name="reason" rows="5" maxlength="1000"
+                          placeholder="Explain your academic issue..." required></textarea>
+            </label>
+            <button type="submit">Submit request</button>
+        </form>
+        <p class="muted">A review decision does not automatically change grades or bypass registration rules.</p>
+    </section>
+
+    <section class="panel">
+        <div class="section-heading">
+            <h2>My requests</h2>
+            <span class="muted">{{ requests|length }} submitted</span>
+        </div>
+        {% for item in requests %}
+        <article class="request-card">
+            <div class="section-heading">
+                <div>
+                    <strong>{{ item.request_type }}</strong>
+                    <small class="record-meta">Request #{{ item.request_id }}</small>
+                </div>
+                <span class="request-status status-{{ item.status|lower }}">{{ item.status }}</span>
+            </div>
+            <p class="request-message">{{ item.reason }}</p>
+            {% if item.status != 'Pending' %}
+            <div class="review-comment">
+                <strong>Administrator response</strong>
+                <p>{{ item.admin_comment or 'No comment recorded.' }}</p>
+            </div>
+            {% endif %}
+        </article>
+        {% else %}
+        <div class="empty-state">
+            <h3>No requests yet</h3>
+            <p>Use the form to submit your first academic review request.</p>
+        </div>
+        {% endfor %}
+    </section>
+</div>
+{% endblock %}

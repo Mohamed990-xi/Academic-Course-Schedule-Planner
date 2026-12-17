@@ -40,6 +40,7 @@
                     <a href="{{ url_for('academic.progress') }}">Academic Progress</a>
                     <a href="{{ url_for('academic.recommendations') }}">Recommendations</a>
                     <a href="{{ url_for('timetable.index') }}">Weekly Timetable</a>
+                    <a href="{{ url_for('reviews.student_index') }}">Review Requests</a>
 
                 <!-- Administrator navigation -->
                 {% else %}
@@ -58,6 +59,10 @@
                     <a href="{{ url_for('admin.manage', kind='periods') }}">
                         Add/Drop Periods
                     </a>
+
+                    <a href="{{ url_for('grades.index') }}">Grade Management</a>
+                    <a href="{{ url_for('grades.graduation') }}">Graduation Requirements</a>
+                    <a href="{{ url_for('reviews.admin_index') }}">Review Requests</a>
                 {% endif %}
             </nav>
 

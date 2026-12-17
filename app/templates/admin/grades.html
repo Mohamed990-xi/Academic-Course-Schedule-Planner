@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<header>Administration / Official Grades</header>
+<div class="page-heading">
+    <div>
+        <h1>Student Grade Management</h1>
+        <p class="muted">Enter official grades and preserve each semester's academic record.</p>
+    </div>
+    <a class="button-link secondary-button" href="{{ url_for('auth.admin_dashboard') }}">
+        Administration dashboard
+    </a>
+</div>
+
+<section class="panel">
+    <form method="get" class="filters">
+        <label>
+            Student
+            <select name="student_id">
+                <option value="">All students</option>
+                {% for student in students %}
+                    <option value="{{ student.student_id }}"
+                            {% if selected_student == student.student_id %}selected{% endif %}>
+                        {{ student.name }} · {{ student.email }}
+                    </option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>
+            Semester
+            <select name="semester_id">
+                <option value="">All semesters</option>
+                {% for semester in semesters %}
+                    <option value="{{ semester.semester_id }}"
+                            {% if selected_semester == semester.semester_id %}selected{% endif %}>
+                        {{ semester.semester_name }} {{ semester.year }}
+                    </option>
+                {% endfor %}
+            </select>
+        </label>
+        <button type="submit">Filter attempts</button>
+    </form>
+</section>
+
+<section class="panel">
+    <div class="section-heading">
+        <h2>Enrollment records</h2>
+        <span class="muted">{{ records|length }} attempts</span>
+    </div>
+    {% if records %}
+    <div class="records-scroll">
+        <table class="grade-table">
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Course &amp; semester</th>
+                    <th>Status</th>
+                    <th>Official grade</th>
+                    <th>CGPA policy</th>
+                    <th>Update grade</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in records %}
+                <tr>
+                    <td>
+                        <strong>{{ record.student_name }}</strong>
+                        <small class="record-meta">{{ record.email }}</small>
+                    </td>
+                    <td>
+                        <strong>{{ record.course_code }}</strong>
+                        <small class="record-meta">{{ record.course_name }}</small>
+                        <small class="record-meta">
+                            {{ record.semester_name }} {{ record.year }} · Sec {{ record.section_number }}
+                        </small>
+                    </td>
+                    <td>
+                        <span class="request-status status-{{ record.status|lower }}">
+                            {{ record.status }}
+                        </span>
+                    </td>
+                    <td><strong>{{ record.grade or '—' }}</strong></td>
+                    <td>
+                        {% if record.status == 'Completed' and record.latest_for_cgpa %}
+                            <span class="status-chip">Latest grade</span>
+                        {% elif record.status == 'Completed' and record.official_attempts > 1 %}
+                            <span class="muted">Earlier attempt</span>
+                        {% else %}
+                            <span class="muted">Not counted</span>
+                        {% endif %}
+                        {% if record.official_attempts > 1 %}
+                            <small class="record-meta">{{ record.official_attempts }} graded attempts</small>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if record.status != 'Dropped' %}
+                        <form method="post" class="grade-entry"
+                              action="{{ url_for('grades.save_grade', enrollment_id=record.enrollment_id) }}">
+                            <input type="hidden" name="csrf" value="{{ session.csrf }}">
+                            <input type="hidden" name="student_id" value="{{ selected_student or '' }}">
+                            <input type="hidden" name="semester_id" value="{{ selected_semester or '' }}">
+                            <select name="grade" aria-label="Official grade for {{ record.course_code }}" required>
+                                <option value="" {% if not record.grade %}selected{% endif %}>Grade</option>
+                                {% for grade in grades %}
+                                    <option value="{{ grade }}" {% if record.grade == grade %}selected{% endif %}>
+                                        {{ grade }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                            <button type="submit">Save</button>
+                        </form>
+                        {% else %}
+                            <span class="muted">Read-only</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <h3>No enrollment records</h3>
+        <p>Students must have registered course attempts before official grades can be entered.</p>
+    </div>
+    {% endif %}
+</section>
+
+<section class="panel">
+    <h2>Repeated course policy</h2>
+    <p>
+        Each completed attempt remains in its original semester. Only the latest official
+        grade for a course contributes to CGPA, even when it is lower than an earlier grade.
+    </p>
+    <p class="muted">
+        Saving a grade for an active attempt marks it Completed and releases its active seat.
+        Dropped enrollments remain read-only.
+    </p>
+</section>
+{% endblock %}
