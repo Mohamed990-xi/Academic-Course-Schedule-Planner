@@ -1,0 +1,15 @@
+Bonus Part 3 — paths changed or added relative to the supplied evolution archive
+Copy only these files into your testing-coverage branch, preserving paths.
+No tracked file needs to be deleted.
+
+.dockerignore
+.github/workflows/phase5-ci.yml
+.gitignore
+BONUS_COVERAGE_GUIDE.md
+README.md
+docs/Bonus_Coverage_Testing.md
+requirements.txt
+scripts/verify_coverage.py
+tests/test_bonus_coverage.py
+tests/test_coverage_gate.py
+BONUS_COVERAGE_CHANGED_FILES.txt

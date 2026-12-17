@@ -6,3 +6,8 @@ instance/
 *.zip
 
 *.zip
+
+# Generated coverage evidence (regenerate locally or in CI)
+.coverage
+.coverage.*
+coverage_reports/

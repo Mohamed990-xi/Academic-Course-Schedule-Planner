@@ -1,4 +1,4 @@
-name: Phase 5 CI
+name: Academic Planner CI
 
 'on':
   push:
@@ -24,8 +24,16 @@ jobs:
       - name: Install dependencies
         run: python -m pip install -r requirements.txt
 
-      - name: Run automated tests
-        run: python -m pytest -q
+      - name: Run all automated tests with pytest-cov (80% per layer)
+        run: python -m scripts.verify_coverage
+
+      - name: Upload coverage reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: academic-planner-coverage
+          path: coverage_reports/
+          if-no-files-found: ignore
 
       - name: Build Docker image
         run: docker build -t academic-planner:ci .

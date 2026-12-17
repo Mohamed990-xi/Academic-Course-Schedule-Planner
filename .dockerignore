@@ -11,3 +11,6 @@ instance
 docs
 tests
 scripts
+.coverage
+.coverage.*
+coverage_reports

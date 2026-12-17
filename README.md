@@ -8,7 +8,7 @@ Zewail City of Science, Technology and Innovation
 
 The Academic Course & Schedule Planner is a web application that helps students plan their semesters, register for courses, track graduation progress, and review their academic records. Administrators manage academic data, registration periods, official grades, and student review requests.
 
-This requirements-evolution snapshot extends the integrated **Phase 5 baseline** and Bonus Part 1 architecture refactoring with five new functional requirements. See the [architecture reference](BONUS_ARCHITECTURE_GUIDE.md) and [evolution guide](BONUS_EVOLUTION_GUIDE.md) for the design, MVC mapping, test procedures and use-case supplements. The coverage bonus remains separate.
+This bonus-integrated snapshot extends the **Phase 5 baseline** with architecture refactoring, five new functional requirements, and a Flask Test Client integration/coverage suite. See the [architecture reference](BONUS_ARCHITECTURE_GUIDE.md) and [evolution guide](BONUS_EVOLUTION_GUIDE.md) for the design, MVC mapping, test procedures and use-case supplements. See the [coverage guide](BONUS_COVERAGE_GUIDE.md) for the automated coverage gate and CI evidence procedure.
 
 ## Features and Requirements
 
@@ -46,7 +46,7 @@ All 25 functional areas are represented in the integrated implementation. See th
 | Frontend | HTML, CSS, JavaScript, Jinja |
 | Database | SQLite |
 | PDF generation | ReportLab |
-| Automated testing | pytest |
+| Automated testing | pytest, pytest-cov |
 | Deployment | Waitress, Docker |
 | Continuous integration | GitHub Actions |
 
@@ -235,6 +235,16 @@ Run the complete test suite:
 python -m pytest -q
 ```
 
+Run the full test suite with enforced coverage for both controllers and repositories:
+
+```powershell
+python -m scripts.verify_coverage
+```
+
+The script measures statement coverage and requires at least 80% in each layer,
+writes a terminal summary, and generates HTML, JSON and XML reports under
+`coverage_reports/`. The source code and original tests are retained.
+
 Run the performance benchmark from the repository root:
 
 ```powershell
@@ -252,6 +262,8 @@ python scripts/smoke_http.py http://127.0.0.1:5000
 | Automated pytest suite on original Phase 5 baseline | 62 passed |
 | Bonus architecture reference test suite | 81 passed (62 baseline + 19 new) |
 | Bonus evolution test suite | 102 passed (81 previous + 21 new) |
+| Bonus coverage test suite | 117 passed (102 previous + 15 new) |
+| Controllers / repositories statement coverage | 100.00% / 100.00% in the local pytest-cov run |
 | Performance benchmark | 100/100 representative actions within 3 seconds |
 | HTTP smoke test against a running Waitress server | Passed |
 | Concurrent registration for the final available seat | One registration accepted; the other rejected |
@@ -262,9 +274,9 @@ The performance script measures in-process HTTP requests using a temporary datab
 
 ### Continuous Integration
 
-The [Phase 5 CI workflow](.github/workflows/phase5-ci.yml) runs on pushes and pull requests. It installs dependencies, executes pytest, builds the Docker image, starts a container and runs HTTP smoke checks.
+The [Academic Planner CI workflow](.github/workflows/phase5-ci.yml) runs on pushes and pull requests. It installs dependencies, runs pytest-cov with both 80% coverage gates, uploads reports, builds the Docker image, starts a container and runs HTTP smoke checks.
 
-The architecture and evolution snapshots passed local automated tests, HTTP smoke and the original in-process benchmark. Consult the **Actions** tab for actual branch Docker and CI verification; those hosted results are not claimed here.
+The architecture and evolution snapshots passed local automated tests, HTTP smoke and the original in-process benchmark. The final coverage extension passed 117 tests locally with both layer gates at 100% statement coverage. Consult the **Actions** tab for actual branch Docker and CI verification; those hosted results are not claimed here.
 
 ## Security and Data Integrity
 
@@ -281,7 +293,7 @@ The architecture and evolution snapshots passed local automated tests, HTTP smok
 - Editing course credit hours can change historical GPA because academic calculations reference the current course data.
 - Overlapping sections can be saved in a draft; official registration rejects schedule conflicts.
 - The application uses SQLite and sample data. This baseline is not a production deployment.
-- Repository/Factory refactoring and FR-21–25 are included. The waitlist does not reserve seats or enforce priority; notifications are in-app only. The dedicated coverage bonus and full updated design/SRS documents are separate work.
+- Repository/Factory refactoring and FR-21–25 are included. The waitlist does not reserve seats or enforce priority; notifications are in-app only. Coverage verification is included; full updated design/SRS documents and actual hosted coverage evidence remain separate deliverables.
 - The latest final-main Docker and CI results should be checked before submission.
 
 ## Documentation
@@ -289,6 +301,8 @@ The architecture and evolution snapshots passed local automated tests, HTTP smok
 - [Bonus architecture guide](BONUS_ARCHITECTURE_GUIDE.md)
 - [Bonus evolution guide](BONUS_EVOLUTION_GUIDE.md)
 - [Bonus evolution testing record](docs/Bonus_Evolution_Testing.md)
+- [Bonus coverage guide](BONUS_COVERAGE_GUIDE.md)
+- [Bonus coverage testing record](docs/Bonus_Coverage_Testing.md)
 
 - [Mohamed — Phase 5 module guide](MOHAMED_PHASE5_GUIDE.md)
 - [Salma — Phase 5 module guide](SALMA_PHASE5_GUIDE.md)
