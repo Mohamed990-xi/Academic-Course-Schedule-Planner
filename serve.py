@@ -12,7 +12,7 @@ def main():
     if not os.getenv('SECRET_KEY'):
         raise SystemExit('Set SECRET_KEY before starting the server.')
 
-    app = create_app()
+    app = create_app('production')
 
     with app.app_context():
         db = get_db()

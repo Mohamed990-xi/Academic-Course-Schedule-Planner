@@ -1,10 +1,5 @@
-from app.db import get_db
-from app.models.grade import (
-    enrollment_for_grading,
-    grade_records,
-    mark_completed,
-    save_graduation_credits
-)
+from app.repositories.factory import repositories
+
 from app.services.gpa_service import POINTS
 
 
@@ -18,12 +13,11 @@ def record_grade(enrollment_id, grade):
     if grade not in POINTS:
         raise ValueError('Select a valid official grade.')
 
-    db = get_db()
+    repo = repositories()
 
     # A completed attempt no longer occupies an active registration seat.
-    with db:
-        db.execute('BEGIN IMMEDIATE')
-        enrollment = enrollment_for_grading(enrollment_id)
+    with repo.unit_of_work.transaction():
+        enrollment = repo.grade.enrollment_for_grading(enrollment_id)
 
         if enrollment is None:
             raise ValueError('Enrollment not found.')
@@ -32,25 +26,18 @@ def record_grade(enrollment_id, grade):
             raise ValueError('A dropped enrollment cannot receive an official grade.')
 
         if enrollment['status'] == 'Active':
-            released = db.execute(
-                """
-                UPDATE Sections
-                SET enrolled_count = enrolled_count - 1
-                WHERE section_id = ? AND enrolled_count > 0
-                """,
-                (enrollment['section_id'],)
-            ).rowcount
+            released = repo.enrollment.release_seat(enrollment['section_id'])
 
             if released != 1:
                 raise ValueError('The active seat count is inconsistent. Grade not saved.')
 
-        if mark_completed(enrollment_id, grade) != 1:
+        if repo.grade.mark_completed(enrollment_id, grade) != 1:
             raise ValueError('Unable to update the official grade.')
 
 
 def grade_management_rows(student_id=None, semester_id=None):
     """Annotate attempts so an administrator can identify repeats and latest grades."""
-    records = grade_records(student_id)
+    records = repositories().grade.grade_records(student_id)
     completed_by_course = {}
 
     for record in records:
@@ -88,8 +75,7 @@ def update_graduation_requirement(program_id, credits):
     if value <= 0 or value > 9223372036854775807:
         raise ValueError('Enter a valid positive graduation credit requirement.')
 
-    db = get_db()
-    with db:
-        db.execute('BEGIN IMMEDIATE')
-        if save_graduation_credits(program_id, value) != 1:
+    repo = repositories()
+    with repo.unit_of_work.transaction():
+        if repo.grade.save_graduation_credits(program_id, value) != 1:
             raise ValueError('Academic program not found.')

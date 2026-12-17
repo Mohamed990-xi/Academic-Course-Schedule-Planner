@@ -8,7 +8,7 @@ Zewail City of Science, Technology and Innovation
 
 The Academic Course & Schedule Planner is a web application that helps students plan their semesters, register for courses, track graduation progress, and review their academic records. Administrators manage academic data, registration periods, official grades, and student review requests.
 
-This repository contains the integrated **Phase 5 baseline**, extending the Phase 4 implementation. The application uses Flask, a modular MVC architecture, SQLite, and server-rendered Jinja templates. The optional bonus refactoring is outside this baseline.
+This architecture branch extends the integrated **Phase 5 baseline** with the Bonus Part 1 design-pattern refactoring. All existing functional areas and UI templates are preserved. See the [architecture reference](BONUS_ARCHITECTURE_GUIDE.md) for implementation decisions, diagrams, and verification. Requirements evolution and coverage extensions are separate bonus work.
 
 ## Features and Requirements
 
@@ -131,27 +131,32 @@ Waitress serves the Flask application inside the container. The container create
 
 ## System Architecture
 
-The application follows MVC with an additional service layer:
+The refactored application follows MVC with a service and repository layer:
 
 ```mermaid
 flowchart LR
-    B[Browser] -->|HTTP request| C[Flask controllers]
-    C -->|Business operation| S[Services]
-    C -->|Direct read| M[Models]
-    S --> M
-    S -->|Transactional queries| D[Database access]
-    M --> D
-    D --> Q[(SQLite)]
-    C --> V[Jinja views]
-    V -->|Rendered HTML| C
-    C -->|HTTP response| B
+    A[Application Factory] --> C[Blueprints / Controllers]
+    B[Browser] --> C
+    C --> S[Services]
+    C --> F[Repository Factory]
+    S --> F
+    F --> R[Domain Repositories]
+    R --> U[Request-scoped connection]
+    U --> Q[(SQLite)]
+    S --> P[Credit Limit Strategy]
+    S --> X[PDF Adapter]
+    C --> V[Jinja Views]
+    V --> C
+    C --> B
 ```
 
-- **Models:** read and update data through database query functions.
-- **Views:** render HTML templates and present academic information. CSS and JavaScript support interaction; ReportLab produces PDFs.
-- **Controllers:** handle routes, user sessions, input validation, role checks, service calls and responses.
-- **Services:** implement academic rules, grade calculations, forecasts, registration transactions and document generation.
-- **Database access:** provides a request-scoped SQLite connection, foreign key enforcement and connection cleanup.
+- **Factory:** selects a development, testing or production profile and assembles the app-local dependencies.
+- **Controllers:** handle requests, permissions, service calls and responses.
+- **Models:** retain the previous function signatures as compatibility facades.
+- **Services:** apply domain rules and coordinate repository transactions.
+- **Repositories:** own SQL queries and writes; a UnitOfWork manages commit/rollback.
+- **Strategy and Adapter:** isolate credit-limit policy and ReportLab exports.
+- **Views:** reuse the original Jinja templates, CSS and JavaScript.
 
 ### Project Structure
 
@@ -162,7 +167,10 @@ Academic-Course-Schedule-Planner/
 │   ├── db.py                # SQLite connection and initialization
 │   ├── controllers/         # Authentication, catalog, registration, admin,
 │   │                        # planning, academic, timetable, grade, review, records
-│   ├── models/              # Data queries and record persistence
+│   ├── models/              # Compatibility facade
+│   ├── repositories/        # Data access and unit of work
+│   ├── strategies/          # Credit-limit policies
+│   ├── adapters/            # PDF exporter interface and implementation
 │   ├── services/            # Business logic and validation
 │   ├── templates/           # Student and administrator pages
 │   └── static/              # CSS and JavaScript
@@ -231,7 +239,8 @@ python scripts/smoke_http.py http://127.0.0.1:5000
 
 | Verification | Recorded Phase 5 result |
 | --- | --- |
-| Automated pytest suite on integrated source | 62 passed |
+| Automated pytest suite on original Phase 5 baseline | 62 passed |
+| Bonus architecture reference test suite | 81 passed (62 baseline + 19 new) |
 | Performance benchmark | 100/100 representative actions within 3 seconds |
 | HTTP smoke test against a running Waitress server | Passed |
 | Concurrent registration for the final available seat | One registration accepted; the other rejected |
@@ -244,7 +253,7 @@ The performance script measures in-process HTTP requests using a temporary datab
 
 The [Phase 5 CI workflow](.github/workflows/phase5-ci.yml) runs on pushes and pull requests. It installs dependencies, executes pytest, builds the Docker image, starts a container and runs HTTP smoke checks.
 
-Earlier feature-branch CI runs succeeded. Consult the repository's **Actions** tab for the result of the latest main-branch commit; the final main run is not independently verified here.
+The architecture reference passed local automated tests, HTTP smoke and the in-process benchmark. Consult the **Actions** tab for actual branch Docker and CI verification; those hosted results are not claimed here.
 
 ## Security and Data Integrity
 
@@ -261,7 +270,7 @@ Earlier feature-branch CI runs succeeded. Consult the repository's **Actions** t
 - Editing course credit hours can change historical GPA because academic calculations reference the current course data.
 - Overlapping sections can be saved in a draft; official registration rejects schedule conflicts.
 - The application uses SQLite and sample data. This baseline is not a production deployment.
-- Full Repository/Factory refactoring and additional bonus features are separate from the Phase 5 baseline.
+- Repository/Factory refactoring is now included in this architecture branch. Requirements evolution and coverage are separate subsequent bonus tasks.
 - The latest final-main Docker and CI results should be checked before submission.
 
 ## Documentation

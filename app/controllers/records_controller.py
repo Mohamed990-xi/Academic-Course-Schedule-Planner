@@ -1,7 +1,8 @@
+from app.repositories.factory import repositories
 from flask import Blueprint, abort, flash, render_template, request, send_file, session
 
 from app.controllers.auth_controller import role_required
-from app.models.plan import list_drafts
+
 from app.services.forecast_service import compare_scenarios, prediction_context
 from app.services.gpa_service import POINTS
 from app.services.transcript_service import transcript
@@ -56,7 +57,7 @@ def read_scenario(form, prefix, courses):
 @role_required('student')
 def prediction():
     student_id = session['user_id']
-    drafts = list_drafts(student_id)
+    drafts = repositories().plan.list_drafts(student_id)
     source = request.form if request.method == 'POST' else request.args
     plan_id = optional_positive_id(source, 'plan_id')
 

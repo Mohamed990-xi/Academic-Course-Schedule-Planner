@@ -4,8 +4,9 @@ from flask import (
     url_for, session, flash, abort
 )
 
-from app.models.user import find_user_by_email, verify_password
-from app.models.enrollment import active_sections
+from app.repositories.factory import repositories
+from app.models.user import verify_password
+
 from app.services.gpa_service import cgpa, recent_semester_summary
 
 
@@ -38,7 +39,7 @@ def login():
     if request.method == 'POST':
         role = request.form.get('role', '')
 
-        user = find_user_by_email(
+        user = repositories().user.find_user_by_email(
             request.form.get('email', '').strip(),
             role
         )
@@ -74,7 +75,7 @@ def login():
 def student_dashboard():
     return render_template(
         'dashboard.html',
-        sections=active_sections(session['user_id']),
+        sections=repositories().enrollment.active_sections(session['user_id']),
         gpa=cgpa(session['user_id']),
         recent_semester=recent_semester_summary(session['user_id'])
     )
@@ -84,35 +85,12 @@ def student_dashboard():
 @auth_bp.get('/admin/dashboard')
 @role_required('admin')
 def admin_dashboard():
-    from app.db import get_db
+    repo = repositories().admin
 
-    db = get_db()
-
-    # Retrieve dashboard statistics
-    counts = {
-        label: db.execute(sql).fetchone()[0]
-        for label, sql in [
-            ('Courses', 'SELECT COUNT(*) FROM Courses'),
-            ('Sections', 'SELECT COUNT(*) FROM Sections'),
-            ('Students', 'SELECT COUNT(*) FROM Students'),
-            (
-                'Pending requests',
-                "SELECT COUNT(*) FROM ReviewRequests WHERE status='Pending'"
-            )
-        ]
-    }
-
-    # Display statistics and the five latest pending requests
     return render_template(
         'admin/dashboard.html',
-        counts=counts,
-        requests=db.execute(
-            "SELECT r.request_type, s.name "
-            "FROM ReviewRequests r "
-            "JOIN Students s ON s.student_id=r.student_id "
-            "WHERE r.status='Pending' "
-            "ORDER BY r.request_id DESC LIMIT 5"
-        ).fetchall()
+        counts=repo.dashboard_counts(),
+        requests=repo.recent_pending_requests()
     )
 
 

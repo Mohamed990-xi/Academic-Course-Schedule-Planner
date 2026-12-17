@@ -1,8 +1,5 @@
-from app.models.academic import (
-    student_program,
-    completed_attempts,
-    course_requirements
-)
+from app.repositories.factory import repositories
+
 from app.services.gpa_service import POINTS
 
 
@@ -15,7 +12,7 @@ def passed_courses(student_id):
     """
     passed = {}
 
-    for attempt in completed_attempts(student_id):
+    for attempt in repositories().academic.completed_attempts(student_id):
         if POINTS.get(attempt['grade'], 0) > 0:
             passed[attempt['course_id']] = attempt
 
@@ -23,7 +20,7 @@ def passed_courses(student_id):
 
 
 def graduation_progress(student_id):
-    program = student_program(student_id)
+    program = repositories().academic.student_program(student_id)
 
     if program is None:
         raise ValueError('Student program not found.')
@@ -46,7 +43,7 @@ def graduation_progress(student_id):
 
 def recommended_courses(student_id):
     passed_ids = set(passed_courses(student_id))
-    courses, requirements = course_requirements()
+    courses, requirements = repositories().academic.course_requirements()
     recommendations = []
 
     for course in courses:

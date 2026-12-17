@@ -1,8 +1,9 @@
+from app.repositories.factory import repositories
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 
 from app.controllers.auth_controller import role_required
-from app.models.grade import programs, students
-from app.models.timetable import available_semesters
+
+
 from app.services.gpa_service import POINTS
 from app.services.grade_service import (
     grade_management_rows,
@@ -40,8 +41,8 @@ def index():
     return render_template(
         'admin/grades.html',
         records=grade_management_rows(student_id, semester_id),
-        students=students(),
-        semesters=available_semesters(),
+        students=repositories().grade.students(),
+        semesters=repositories().timetable.available_semesters(),
         selected_student=student_id,
         selected_semester=semester_id,
         grades=list(POINTS)
@@ -70,7 +71,7 @@ def save_grade(enrollment_id):
 @grades_bp.get('/graduation')
 @role_required('admin')
 def graduation():
-    return render_template('admin/graduation.html', programs=programs())
+    return render_template('admin/graduation.html', programs=repositories().grade.programs())
 
 
 @grades_bp.post('/graduation/<int:program_id>')

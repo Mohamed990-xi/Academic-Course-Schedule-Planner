@@ -1,4 +1,5 @@
-from app.models.grade import grade_records, transcript_identity
+from app.repositories.factory import repositories
+
 from app.services.gpa_service import (
     POINTS,
     latest_by_course,
@@ -8,12 +9,12 @@ from app.services.gpa_service import (
 
 
 def transcript(student_id, semester_id=None):
-    student = transcript_identity(student_id)
+    student = repositories().grade.transcript_identity(student_id)
 
     if student is None:
         raise LookupError('Student not found.')
 
-    records = grade_records(student_id)
+    records = repositories().grade.grade_records(student_id)
     official = [
         row for row in records
         if row['status'] == 'Completed' and row['grade'] in POINTS

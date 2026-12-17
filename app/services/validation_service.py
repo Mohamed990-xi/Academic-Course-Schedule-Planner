@@ -1,6 +1,7 @@
-from app.db import get_db
-from app.models.course import prerequisites
-from app.models.enrollment import active_sections
+from app.repositories.factory import repositories
+from app.strategies.credit_limit import select_credit_limit
+
+
 from app.services.gpa_service import cgpa
 from app.services.academic_service import passed_courses
 from datetime import datetime
@@ -8,14 +9,11 @@ from datetime import datetime
 
 # Validate the student's registration request
 def validate(student_id, section):
-    db = get_db()
+    repo = repositories()
     errors = []
 
     # Check whether the registration period is open
-    period = db.execute(
-        'SELECT * FROM AddDropPeriods WHERE semester_id=?',
-        (section['semester_id'],)
-    ).fetchone()
+    period = repo.enrollment.registration_period(section['semester_id'])
 
     now = datetime.now()
 
@@ -33,13 +31,13 @@ def validate(student_id, section):
     # Check whether the student has passed all prerequisites
     passed = passed_courses(student_id)
 
-    for p in prerequisites(section['course_id']):
+    for p in repo.course.prerequisites(section['course_id']):
         if p['course_id'] not in passed:
             errors.append('Missing prerequisite: ' + p['course_code'])
 
     # Retrieve active enrollments for the same semester
     active = [
-        r for r in active_sections(student_id)
+        r for r in repo.enrollment.active_sections(student_id)
         if r['semester_id'] == section['semester_id']
     ]
 
@@ -47,19 +45,9 @@ def validate(student_id, section):
     if any(r['course_id'] == section['course_id'] for r in active):
         errors.append('Course already registered.')
 
-    completed_this_semester = db.execute(
-        """
-        SELECT 1
-        FROM Enrollments e
-        JOIN Sections s USING(section_id)
-        WHERE e.student_id = ?
-          AND s.course_id = ?
-          AND s.semester_id = ?
-          AND e.status = 'Completed'
-        LIMIT 1
-        """,
-        (student_id, section['course_id'], section['semester_id'])
-    ).fetchone()
+    completed_this_semester = repo.enrollment.completed_in_semester(
+        student_id, section['course_id'], section['semester_id']
+    )
 
     if completed_this_semester:
         errors.append('Course already completed in this semester.')
@@ -75,7 +63,7 @@ def validate(student_id, section):
 
     # Determine the credit limit based on the student's CGPA
     gpa = cgpa(student_id)
-    limit = 20 if gpa is not None and gpa >= 2 else 13
+    limit = select_credit_limit(gpa).maximum_credits()
 
     # Check whether registration exceeds the allowed credit limit
     if sum(r['credit_hours'] for r in active) + section['credit_hours'] > limit:

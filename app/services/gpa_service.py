@@ -1,4 +1,4 @@
-from app.models.grade import official_attempts
+from app.repositories.factory import repositories
 
 
 # Sample grading scale; confirm the official university scale before deployment
@@ -49,7 +49,7 @@ def latest_by_course(rows):
 
 
 def latest_grades(student_id):
-    return latest_by_course(official_attempts(student_id))
+    return latest_by_course(repositories().grade.official_attempts(student_id))
 
 
 def cgpa(student_id):
@@ -58,7 +58,7 @@ def cgpa(student_id):
 
 def semester_gpa(student_id, semester_id):
     rows = [
-        row for row in official_attempts(student_id)
+        row for row in repositories().grade.official_attempts(student_id)
         if row['semester_id'] == semester_id
     ]
 
@@ -76,7 +76,7 @@ def semester_key(semester):
 
 
 def recent_semester_summary(student_id):
-    rows = recognized_attempts(official_attempts(student_id))
+    rows = recognized_attempts(repositories().grade.official_attempts(student_id))
 
     if not rows:
         return None

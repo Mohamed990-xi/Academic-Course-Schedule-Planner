@@ -1,12 +1,12 @@
-import sqlite3
+from app.repositories.errors import StorageConflict
 from flask import (
     Blueprint, render_template, request,
     redirect, url_for, flash, abort
 )
 
 from app.controllers.auth_controller import role_required
-from app.db import get_db
-from app.models.admin import rows, SPECS
+from app.repositories.factory import repositories
+from app.repositories.admin_repository import SPECS
 from app.services.admin_service import change, delete, prerequisite
 
 
@@ -33,7 +33,7 @@ def manage(kind):
 
             flash('Changes saved.', 'success')
 
-        except (ValueError, KeyError, sqlite3.IntegrityError) as exc:
+        except (ValueError, KeyError, StorageConflict) as exc:
             flash(
                 'Invalid or conflicting data. ' + str(exc)
                 if isinstance(exc, ValueError)
@@ -44,9 +44,8 @@ def manage(kind):
         return redirect(url_for('admin.manage', kind=kind))
 
     # Retrieve records for the management page
-    db = get_db()
     table, key, fields = SPECS[kind]
-    records = rows(kind)
+    records = repositories().admin.rows(kind)
 
     # Find the selected record when editing
     selected = next(
@@ -61,10 +60,8 @@ def manage(kind):
         key=key,
         fields=fields,
         selected=selected,
-        courses=rows('courses'),
-        semesters=db.execute(
-            'SELECT * FROM Semesters ORDER BY year DESC'
-        ).fetchall()
+        courses=repositories().admin.rows('courses'),
+        semesters=repositories().admin.semesters()
     )
 
 
@@ -83,7 +80,7 @@ def prerequisites():
 
             flash('Changes saved.', 'success')
 
-        except (ValueError, KeyError, sqlite3.IntegrityError):
+        except (ValueError, KeyError, StorageConflict):
             flash(
                 'Invalid, duplicate or circular prerequisite.',
                 'error'
@@ -92,15 +89,10 @@ def prerequisites():
         return redirect(url_for('admin.prerequisites'))
 
     # Retrieve existing prerequisite relationships
-    records = get_db().execute(
-        'SELECT p.*, c.course_code AS course, r.course_code AS required '
-        'FROM CoursePrerequisites p '
-        'JOIN Courses c ON c.course_id=p.course_id '
-        'JOIN Courses r ON r.course_id=p.prerequisite_course_id'
-    ).fetchall()
+    records = repositories().admin.prerequisite_rows()
 
     return render_template(
         'admin/prerequisites.html',
         records=records,
-        courses=rows('courses')
+        courses=repositories().admin.rows('courses')
     )
